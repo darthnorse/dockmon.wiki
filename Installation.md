@@ -1,0 +1,406 @@
+# Installation Guide
+
+DockMon can be installed on any system that supports Docker. Choose your installation method below.
+
+## Table of Contents
+
+- [Docker Compose (Recommended)](#docker-compose-recommended)
+- [Docker Run](#docker-run)
+- [unRAID](#unraid)
+- [Synology NAS](#synology-nas)
+- [QNAP NAS](#qnap-nas)
+- [Proxmox LXC](#proxmox-lxc-coming-soon)
+- [Building from Source](#building-from-source)
+
+---
+
+## Docker Compose (Recommended)
+
+The easiest way to install DockMon.
+
+### Prerequisites
+
+- Docker Engine 20.10+
+- Docker Compose 2.0+
+- 2GB RAM minimum
+- Port 8001 available
+
+### Installation Steps
+
+1. **Clone the repository:**
+
+```bash
+git clone https://github.com/darthnorse/dockmon.git
+cd dockmon
+```
+
+2. **Start DockMon:**
+
+```bash
+docker compose up -d
+```
+
+3. **Access DockMon:**
+
+Open `https://localhost:8001` and login with `admin` / `dockmon123`
+
+### Configuration
+
+The default `docker-compose.yml` includes:
+- HTTPS on port 8001
+- Persistent data volume
+- Local Docker socket access
+- Health checks
+- Automatic restart
+
+To customize, edit `docker-compose.yml` before starting.
+
+---
+
+## Docker Run
+
+Install DockMon with a single `docker run` command.
+
+### Prerequisites
+
+- Docker Engine 20.10+
+- 2GB RAM minimum
+- Port 8001 available
+
+### Installation
+
+```bash
+# Build the image (first time only)
+git clone https://github.com/darthnorse/dockmon.git
+cd dockmon
+docker build -f docker/Dockerfile -t dockmon:latest .
+
+# Run DockMon
+docker run -d \
+  --name=dockmon \
+  --restart unless-stopped \
+  -p 8001:443 \
+  -v dockmon_data:/app/data \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  -e TZ=UTC \
+  dockmon:latest
+```
+
+### Access
+
+Open `https://localhost:8001` and login with `admin` / `dockmon123`
+
+---
+
+## unRAID
+
+Install DockMon on unRAID servers.
+
+### Method 1: Docker Compose (Recommended)
+
+1. **Install Compose Plugin** (if not already installed)
+   - Go to Apps → Search for "Compose Manager"
+   - Install and configure
+
+2. **Add DockMon Compose Stack**
+   ```yaml
+   services:
+     dockmon:
+       image: darthnorse/dockmon:latest  # or build locally
+       container_name: dockmon
+       restart: unless-stopped
+       ports:
+         - "8001:443"
+       environment:
+         - TZ=America/New_York  # Your timezone
+       volumes:
+         - /mnt/user/appdata/dockmon:/app/data
+         - /var/run/docker.sock:/var/run/docker.sock
+   ```
+
+### Method 2: Community Applications (Coming Soon)
+
+DockMon will be available in Community Applications soon!
+
+### Method 3: Manual Docker Run
+
+1. **SSH into unRAID**
+
+2. **Build DockMon:**
+   ```bash
+   cd /mnt/user/appdata
+   git clone https://github.com/darthnorse/dockmon.git
+   cd dockmon
+   docker build -f docker/Dockerfile -t dockmon:latest .
+   ```
+
+3. **Run DockMon:**
+   ```bash
+   docker run -d \
+     --name=dockmon \
+     --restart unless-stopped \
+     -p 8001:443 \
+     -v /mnt/user/appdata/dockmon:/app/data \
+     -v /var/run/docker.sock:/var/run/docker.sock \
+     -e TZ=America/New_York \
+     dockmon:latest
+   ```
+
+### Access
+
+Open `https://[unraid-ip]:8001`
+
+### Monitoring Remote Docker Hosts from unRAID
+
+See [Remote Docker Setup](Remote-Docker-Setup) for configuring mTLS to monitor Docker on remote servers.
+
+---
+
+## Synology NAS
+
+Install DockMon on Synology DSM 7.0+.
+
+### Prerequisites
+
+- DSM 7.0 or newer
+- Docker package installed (from Package Center)
+- 2GB RAM minimum
+
+### Installation via Docker UI
+
+1. **Download DockMon Image**
+   - Open Docker app in DSM
+   - Go to Registry → Search for "dockmon" (when published)
+   - Or build manually (see below)
+
+2. **Create Container**
+   - Image: `dockmon:latest`
+   - Container Name: `dockmon`
+   - Enable auto-restart
+
+3. **Port Settings**
+   - Local Port: `8001`
+   - Container Port: `443`
+   - Type: TCP
+
+4. **Volume Settings**
+   - Add folder: `/docker/dockmon` → `/app/data`
+   - Add file: `/var/run/docker.sock` → `/var/run/docker.sock`
+
+5. **Environment Variables**
+   - `TZ` = Your timezone (e.g., `America/New_York`)
+   - `PYTHONPATH` = `/app/backend`
+   - `PYTHONUNBUFFERED` = `1`
+
+6. **Start Container**
+
+### Installation via SSH
+
+```bash
+# SSH into Synology as admin
+ssh admin@synology-ip
+
+# Switch to root (if needed)
+sudo -i
+
+# Create data directory
+mkdir -p /volume1/docker/dockmon
+
+# Clone and build
+cd /volume1/docker
+git clone https://github.com/darthnorse/dockmon.git
+cd dockmon
+docker build -f docker/Dockerfile -t dockmon:latest .
+
+# Run container
+docker run -d \
+  --name=dockmon \
+  --restart unless-stopped \
+  -p 8001:443 \
+  -v /volume1/docker/dockmon/data:/app/data \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  -e TZ=America/New_York \
+  dockmon:latest
+```
+
+### Access
+
+Open `https://[synology-ip]:8001`
+
+---
+
+## QNAP NAS
+
+Install DockMon on QNAP Container Station.
+
+### Prerequisites
+
+- QTS 4.5+ or QuTS hero
+- Container Station installed
+- 2GB RAM minimum
+
+### Installation via Container Station
+
+1. **Open Container Station**
+
+2. **Create Container**
+   - Click "Create" → "Create Application"
+
+3. **Build or Pull Image**
+   - Option A: Search for `dockmon` (when published)
+   - Option B: Build from source (see below)
+
+4. **Configure Container**
+   - Name: `dockmon`
+   - CPU/RAM: Allocate at least 2GB RAM
+   - Auto-start: Enabled
+   - Port: Host `8001` → Container `443`
+   - Volumes:
+     - `/share/Container/dockmon` → `/app/data`
+     - `/var/run/docker.sock` → `/var/run/docker.sock`
+   - Environment:
+     - `TZ=America/New_York`
+
+5. **Start Container**
+
+### Installation via SSH
+
+```bash
+# SSH into QNAP
+ssh admin@qnap-ip
+
+# Create directory
+mkdir -p /share/Container/dockmon
+
+# Clone and build
+cd /share/Container
+git clone https://github.com/darthnorse/dockmon.git
+cd dockmon
+docker build -f docker/Dockerfile -t dockmon:latest .
+
+# Run container
+docker run -d \
+  --name=dockmon \
+  --restart unless-stopped \
+  -p 8001:443 \
+  -v /share/Container/dockmon/data:/app/data \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  -e TZ=America/New_York \
+  dockmon:latest
+```
+
+### Access
+
+Open `https://[qnap-ip]:8001`
+
+---
+
+## Proxmox LXC (Coming Soon)
+
+Automated LXC container installation script is coming in v1.1!
+
+For now, you can install DockMon in a Proxmox LXC container by:
+1. Creating an Ubuntu 22.04 LXC container
+2. Installing Docker inside the LXC
+3. Following the [Docker Compose](#docker-compose-recommended) instructions
+
+---
+
+## Building from Source
+
+Build DockMon from source code.
+
+### Prerequisites
+
+- Docker Engine 20.10+
+- Git
+- 2GB RAM minimum
+
+### Build Steps
+
+1. **Clone repository:**
+   ```bash
+   git clone https://github.com/darthnorse/dockmon.git
+   cd dockmon
+   ```
+
+2. **Build image:**
+   ```bash
+   docker build -f docker/Dockerfile -t dockmon:latest .
+   ```
+
+3. **Run container:**
+   ```bash
+   docker compose up -d
+   ```
+
+   Or manually:
+   ```bash
+   docker run -d \
+     --name=dockmon \
+     --restart unless-stopped \
+     -p 8001:443 \
+     -v dockmon_data:/app/data \
+     -v /var/run/docker.sock:/var/run/docker.sock \
+     dockmon:latest
+   ```
+
+---
+
+## Post-Installation
+
+After installation on any platform:
+
+1. **Access DockMon:** `https://[your-ip]:8001`
+2. **Accept SSL Warning:** Self-signed certificate is expected
+3. **Login:** `admin` / `dockmon123`
+4. **Change Password:** Required on first login
+5. **Verify Local Docker:** Should be automatically configured
+
+### Next Steps
+
+- [First Time Setup](First-Time-Setup) - Complete initial configuration
+- [Managing Hosts](Managing-Hosts) - Add remote Docker hosts
+- [Notifications](Notifications) - Configure alerts
+
+---
+
+## Upgrading DockMon
+
+To upgrade to the latest version:
+
+```bash
+cd dockmon
+git pull
+docker compose down
+docker compose build --no-cache
+docker compose up -d
+```
+
+Your data will be preserved in the `dockmon_data` volume.
+
+---
+
+## Uninstalling DockMon
+
+To completely remove DockMon:
+
+```bash
+# Stop and remove container
+docker compose down
+
+# Remove volume (⚠️ deletes all data)
+docker volume rm dockmon_data
+
+# Remove image
+docker rmi dockmon-dockmon
+
+# Remove source code
+cd .. && rm -rf dockmon
+```
+
+---
+
+## Troubleshooting Installation
+
+See [Troubleshooting](Troubleshooting) page for common installation issues and solutions.
