@@ -119,16 +119,43 @@ In DockMon, add host with:
 
 After configuring Docker on the remote host:
 
+#### Step 1: Get Certificate Contents
+
+On the **remote host**, display the certificate contents:
+
+```bash
+# Show CA certificate
+cat ~/.docker/certs/ca.pem
+
+# Show client certificate
+cat ~/.docker/certs/client-cert.pem
+
+# Show client key
+cat ~/.docker/certs/client-key.pem
+```
+
+Copy each certificate's full content (including `-----BEGIN CERTIFICATE-----` and `-----END CERTIFICATE-----` lines).
+
+#### Step 2: Add Host in DockMon
+
 1. In DockMon, go to **Host Management**
 2. Click **"Add Host"**
 3. Enter:
    - **Name:** Descriptive name (e.g., "Production Server")
    - **URL:** `tcp://[remote-ip]:2376`
-   - **CA Certificate:** Paste contents of `ca.pem`
-   - **Client Certificate:** Paste contents of `client-cert.pem`
-   - **Client Key:** Paste contents of `client-key.pem`
+   - **CA Certificate:** Paste the **entire contents** of `ca.pem`
+   - **Client Certificate:** Paste the **entire contents** of `client-cert.pem`
+   - **Client Key:** Paste the **entire contents** of `client-key.pem`
 4. Click **"Test Connection"**
 5. If successful, click **"Save"**
+
+**Example of what to paste:**
+```
+-----BEGIN CERTIFICATE-----
+MIIDXTCCAkWgAwIBAgIJAKZ7... (many lines)
+...
+-----END CERTIFICATE-----
+```
 
 ---
 
