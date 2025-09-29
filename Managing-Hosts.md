@@ -39,8 +39,10 @@ DockMon can monitor containers across **unlimited Docker hosts**, both local and
 1. Go to **Host Management** page (sidebar)
 2. Click **"Add Host"** button
 3. Fill in the host details (see below)
-4. Click **"Test Connection"** to verify
-5. If successful, click **"Save"**
+4. Click **"Save"**
+5. DockMon will test the connection automatically
+6. If successful, the host appears in the list
+7. If failed, an error message will show what went wrong
 
 ### Method 2: During First Run
 
@@ -120,20 +122,16 @@ See [Remote Docker Setup](Remote-Docker-Setup) for detailed certificate generati
 
 ---
 
-## Testing a Connection
+## Connection Verification
 
-Before saving a host, always test the connection:
-
-1. Fill in all required fields
-2. Click **"Test Connection"** button
-3. Wait for response (may take a few seconds)
+When you save a host, DockMon automatically tests the connection.
 
 ### Possible Results
 
-**✅ Success: "Connection successful"**
-- All credentials are correct
-- Docker daemon is reachable
-- Ready to save
+**✅ Success**
+- Host appears in the host list
+- Shows "Online" status with green indicator
+- Containers immediately visible in dashboard
 
 **❌ Error: "Connection refused"**
 - Docker daemon is not listening on that port
@@ -152,6 +150,8 @@ Before saving a host, always test the connection:
 - Network issues
 - Docker daemon is slow to respond
 
+If the connection fails, the host is **not added** and you'll see an error message explaining what went wrong.
+
 ---
 
 ## Editing a Host
@@ -162,8 +162,8 @@ Before saving a host, always test the connection:
 2. Find the host in the list
 3. Click the **Edit** icon (✏️)
 4. Modify any fields
-5. Click **"Test Connection"** to verify changes
-6. Click **"Save"**
+5. Click **"Save"**
+6. DockMon will test the new connection automatically
 
 **Note:** Editing a host **does NOT** affect its containers. Container data and auto-restart settings are preserved.
 
@@ -171,17 +171,15 @@ Before saving a host, always test the connection:
 
 **Change host IP/hostname:**
 - Update the URL field
-- Test connection
-- Save
+- Save (connection is tested automatically)
 
 **Update certificates:**
 - Paste new CA, client cert, or client key
-- Test connection
-- Save
+- Save (connection is tested automatically)
 
 **Rename host:**
 - Update the name field
-- Save (no test needed)
+- Save
 
 ---
 
@@ -294,7 +292,7 @@ This is rare, but you can add it manually:
 2. Name: `Local Docker`
 3. URL: `unix:///var/run/docker.sock`
 4. Leave certificates empty
-5. Test and Save
+5. Save
 
 ---
 
