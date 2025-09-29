@@ -4,13 +4,13 @@ DockMon can be installed on any system that supports Docker. Choose your install
 
 ## Table of Contents
 
-- [Docker Compose (Recommended)](#docker-compose-recommended)
-- [Docker Run](#docker-run)
-- [unRAID](#unraid)
-- [Synology NAS](#synology-nas)
-- [QNAP NAS](#qnap-nas)
-- [Proxmox LXC](#proxmox-lxc-coming-soon)
-- [Building from Source](#building-from-source)
+- [Docker Compose (Recommended)](#docker-compose-recommended) ✅ Tested
+- [Docker Run](#docker-run) ✅ Tested
+- [unRAID](#unraid) ✅ Tested
+- [Synology NAS](#synology-nas) ⚠️ Untested
+- [QNAP NAS](#qnap-nas) ⚠️ Untested
+- [Proxmox LXC](#proxmox-lxc-coming-soon) 🚧 Coming Soon
+- [Building from Source](#building-from-source) ✅ Tested
 
 ---
 
@@ -158,6 +158,8 @@ See [Remote Docker Setup](Remote-Docker-Setup) for configuring mTLS to monitor D
 
 ## Synology NAS
 
+⚠️ **UNTESTED - Proceed with caution!** These instructions are provided based on general Synology knowledge but have not been tested. Please report success or issues in [GitHub Discussions](https://github.com/darthnorse/dockmon/discussions).
+
 Install DockMon on Synology DSM 7.0+.
 
 ### Prerequisites
@@ -230,6 +232,8 @@ Open `https://[synology-ip]:8001`
 ---
 
 ## QNAP NAS
+
+⚠️ **UNTESTED - Proceed with caution!** These instructions are provided based on general QNAP knowledge but have not been tested. Please report success or issues in [GitHub Discussions](https://github.com/darthnorse/dockmon/discussions).
 
 Install DockMon on QNAP Container Station.
 

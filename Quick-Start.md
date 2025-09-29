@@ -2,13 +2,21 @@
 
 Get DockMon running in under 5 minutes!
 
-## Prerequisites
+## Choose Your Platform
 
-- Docker and Docker Compose installed
-- 2GB RAM minimum
-- Port 8001 available
+DockMon runs on any system with Docker. Pick your installation method:
 
-## Installation
+- **🐧 Linux** (Ubuntu, Debian, RHEL, Fedora, etc.) - [Docker Compose Installation](#docker-compose-installation) ✅
+- **🖥️ unRAID** - [Installation Guide](Installation#unraid) ✅ Tested
+- **📦 Synology NAS** - [Installation Guide](Installation#synology-nas) ⚠️ Untested
+- **📦 QNAP NAS** - [Installation Guide](Installation#qnap-nas) ⚠️ Untested
+- **🔧 Other platforms** - [Full Installation Guide](Installation)
+
+---
+
+## Docker Compose Installation
+
+**For Linux systems and standard Docker setups:**
 
 ### 1. Clone the Repository
 
