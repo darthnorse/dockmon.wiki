@@ -298,12 +298,25 @@ This is rare, but you can add it manually:
 
 ## Host Limits
 
-**Maximum hosts:** Unlimited (tested with 10+ hosts)
+**Maximum hosts:** Unlimited - no hard limit
 
-**Performance considerations:**
-- Each host adds monitoring overhead
-- Recommended: 10-20 hosts per DockMon instance
-- For larger deployments, consider multiple DockMon instances
+**Performance:**
+- DockMon uses async I/O for efficient multi-host monitoring
+- Each host is checked independently in the monitoring loop
+- Tested with 10+ hosts without performance issues
+- Performance depends on:
+  - Polling interval (default: 10 seconds)
+  - Number of containers per host
+  - Network latency to remote hosts
+  - Available system resources (CPU, RAM)
+
+**Scaling recommendations:**
+- Typical deployment: 10-50 hosts works well
+- If monitoring 100+ hosts, consider:
+  - Increasing polling interval (30-60 seconds)
+  - Allocating more RAM to DockMon container
+  - Using faster storage for database
+  - Monitoring DockMon resource usage
 
 ---
 
