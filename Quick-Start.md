@@ -2,42 +2,21 @@
 
 Get DockMon running in under 5 minutes!
 
-## Choose Your Platform
+## 1. Choose Your Platform
 
 DockMon runs on any system with Docker. Pick your installation method:
 
-- **🐧 Linux** (Ubuntu, Debian, RHEL, Fedora, etc.) - [Docker Compose Installation](#docker-compose-installation) ✅
+- **🐧 Linux** (Ubuntu, Debian, RHEL, Fedora, etc.) - [Docker Compose Installation](Installation#docker-compose-recommended) ✅
 - **🖥️ unRAID** - [Installation Guide](Installation#unraid) ✅ Tested
 - **📦 Synology NAS** - [Installation Guide](Installation#synology-nas) ⚠️ Untested
 - **📦 QNAP NAS** - [Installation Guide](Installation#qnap-nas) ⚠️ Untested
 - **🔧 Other platforms** - [Full Installation Guide](Installation)
 
+Follow the installation instructions for your platform, then return here to continue setup.
+
 ---
 
-## Docker Compose Installation
-
-**For Linux systems and standard Docker setups:**
-
-### 1. Clone the Repository
-
-```bash
-git clone https://github.com/darthnorse/dockmon.git
-cd dockmon
-```
-
-### 2. Start DockMon
-
-```bash
-docker compose up -d
-```
-
-That's it! DockMon will:
-- Build and start the container
-- Generate a self-signed SSL certificate
-- Initialize the database
-- **Automatically configure local Docker monitoring** (no manual setup needed!)
-
-### 3. Access DockMon
+## 2. Access DockMon
 
 Open your browser and navigate to:
 
@@ -52,7 +31,7 @@ https://localhost:8001
 - Firefox: Click "Advanced" → "Accept the Risk and Continue"
 - Safari: Click "Show Details" → "visit this website"
 
-### 4. First Login
+## 3. First Login
 
 **Default Credentials:**
 - Username: `admin`
@@ -60,7 +39,7 @@ https://localhost:8001
 
 ⚠️ **IMPORTANT:** You'll be required to change the password immediately on first login. Use a strong password!
 
-## What's Next?
+## 4. What's Next?
 
 ### Automatic Local Docker Setup ✅
 
