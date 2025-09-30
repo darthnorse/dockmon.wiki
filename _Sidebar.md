@@ -18,7 +18,6 @@
 
 **Remote Monitoring**
 - [Remote Docker Setup](Remote-Docker-Setup)
-- [Platform Guides](Platform-Guides)
 
 **Advanced**
 - [API Reference](API-Reference)
