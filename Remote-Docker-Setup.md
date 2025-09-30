@@ -50,12 +50,18 @@ chmod +x setup-docker-mtls.sh
 
 ### What the Script Does
 
-1. Generates Certificate Authority (CA)
-2. Generates server certificates
-3. Generates client certificates
-4. Detects your system type (systemd, unRAID, Synology, etc.)
-5. Shows **exact commands** to configure Docker for your system
-6. Creates configuration files ready to use
+1. **Checks for existing certificates** (unRAID 7.x generates them automatically)
+2. Generates Certificate Authority (CA) if needed
+3. Generates server certificates if needed
+4. Generates client certificates if needed
+5. Detects your system type (systemd, unRAID, Synology, etc.)
+6. Shows **exact commands** to configure Docker for your system
+7. Creates configuration files ready to use
+
+**Note for unRAID users:**
+- **unRAID 7.x** (fresh install): Certificates are auto-generated in `/boot/config/docker-tls/`
+- **unRAID 6.x** (upgraded): May have certificates in `/boot/config/docker/certs/`
+- The script automatically detects and uses existing certificates
 
 ### What You Need to Do
 
@@ -295,6 +301,43 @@ Cannot start service: port 2376 already allocated
 
 2. Use a different port in Docker configuration
 3. Stop the conflicting service
+
+### unRAID: Missing Unix Socket (Docker Won't Start)
+
+**Error:**
+```
+Docker daemon... Failed.
+Cannot connect to the Docker daemon at unix:///var/run/docker.sock
+```
+
+**Cause:** The `DOCKER_OPTS` in `/boot/config/docker.cfg` is missing the unix socket.
+
+**Solution:**
+Ensure your `DOCKER_OPTS` includes **both** the unix socket and tcp socket:
+
+```bash
+DOCKER_OPTS="-H unix:///var/run/docker.sock -H tcp://0.0.0.0:2376 --tlsverify --tlscacert=/boot/config/docker-tls/ca.pem --tlscert=/boot/config/docker-tls/server-cert.pem --tlskey=/boot/config/docker-tls/server-key.pem"
+```
+
+**Important:** Docker needs the unix socket for local docker commands and the tcp socket for remote access.
+
+### unRAID: Certificate Locations
+
+**unRAID 7.x (fresh install):**
+- Certificates auto-generated in: `/boot/config/docker-tls/`
+- Includes: `ca.pem`, `client-cert.pem`, `client-key.pem`, `server-cert.pem`, `server-key.pem`
+
+**unRAID 6.x (upgraded system):**
+- May have certificates in: `/boot/config/docker/certs/`
+- Check both locations if you're unsure
+
+**To check which location you have:**
+```bash
+ls -la /boot/config/docker-tls/
+ls -la /boot/config/docker/certs/
+```
+
+The mTLS setup script automatically detects and uses existing certificates from either location.
 
 For more troubleshooting, see [Troubleshooting](Troubleshooting).
 
