@@ -18,7 +18,6 @@
 
 **Remote Monitoring**
 - [Remote Docker Setup](Remote-Docker-Setup)
-- [mTLS Configuration](mTLS-Configuration)
 - [Platform Guides](Platform-Guides)
 
 **Advanced**
