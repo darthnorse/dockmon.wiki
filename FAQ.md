@@ -144,7 +144,7 @@ DockMon requires `/var/run/docker.sock` to monitor and control containers. This 
 Use the command-line tool:
 
 ```bash
-docker exec dockmon python /app/backend/reset_password.py admin --interactive
+docker exec -it dockmon python /app/backend/reset_password.py admin --interactive
 ```
 
 See [First Time Setup](First-Time-Setup#if-you-forget-your-password).
