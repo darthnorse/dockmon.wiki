@@ -66,9 +66,9 @@ Check **"Monitor All Containers (all hosts)"** to automatically monitor every co
 
 ## Container Renames and Orphaned Alerts
 
-### ⚠️ Important: Container Name Changes
+### Important: Container Name Changes
 
-**Alert rules that monitor specific containers** use the exact container name. If you rename a container, the alert rule will become "orphaned" and stop working.
+⚠️ **Alert rules that monitor specific containers** use the exact container name. If you rename a container, the alert rule will become "orphaned" and stop working.
 
 #### What Happens When a Container is Renamed?
 
@@ -101,9 +101,9 @@ You have two options:
 #### Preventing Orphaned Alerts
 
 **Best practice:** Use **"Monitor All Containers"** for rules that should apply broadly. This approach:
-- ✅ **Survives container renames** - Doesn't rely on exact names
-- ✅ **Auto-includes new containers** - No manual updates needed
-- ✅ **Never becomes orphaned** - Always matches current containers
+- **Survives container renames** - Doesn't rely on exact names
+- **Auto-includes new containers** - No manual updates needed
+- **Never becomes orphaned** - Always matches current containers
 
 **Use specific container selection only when:**
 - You need to monitor a small set of critical containers
@@ -180,8 +180,8 @@ React to the **current status** of containers. States are persistent conditions.
 | **Use for** | Catching problems as they occur | Monitoring current health |
 
 **Default Selection:**
-- ✅ Exited (state)
-- ✅ Dead (state)
+- Exited (state)
+- Dead (state)
 
 These defaults catch stopped containers regardless of how they stopped.
 
@@ -368,7 +368,7 @@ docker rm test-alert
 
 ## Best Practices
 
-### ✅ Do's
+### Do's
 
 - **Use descriptive rule names** - "Production DB Down" not "Rule 1"
 - **Monitor critical services specifically** - Different rules for different priorities
@@ -378,7 +378,7 @@ docker rm test-alert
 - **Use multiple channels for critical alerts** - Redundancy for important services
 - **Fix orphaned alerts promptly** - Check for ⚠ BROKEN badges regularly
 
-### ❌ Don'ts
+### Don'ts
 
 - **Don't set cooldown too low** - Causes alert fatigue (<5 minutes)
 - **Don't create duplicate rules** - Consolidate similar monitoring
@@ -393,13 +393,13 @@ docker rm test-alert
 ### Alerts Not Triggering
 
 **Check:**
-1. ✅ Rule is **enabled** (toggle switch)
-2. ✅ Container matches rule selection
-3. ✅ Event/state is checked in rule configuration
-4. ✅ Not within **cooldown period** (check last triggered time)
-5. ✅ Not within **blackout window** (check Settings)
-6. ✅ Notification channels are **configured and tested**
-7. ✅ Rule is **not orphaned** (no ⚠ BROKEN badge)
+1. Rule is **enabled** (toggle switch)
+2. Container matches rule selection
+3. Event/state is checked in rule configuration
+4. Not within **cooldown period** (check last triggered time)
+5. Not within **blackout window** (check Settings)
+6. Notification channels are **configured and tested**
+7. Rule is **not orphaned** (no ⚠ BROKEN badge)
 
 ### Too Many Alerts
 
@@ -492,6 +492,6 @@ This means:
 
 ## Need Help?
 
-- 📖 [Troubleshooting Guide](Troubleshooting)
-- 💬 [GitHub Discussions](https://github.com/darthnorse/dockmon/discussions)
-- 🐛 [Report an Issue](https://github.com/darthnorse/dockmon/issues)
+- [Troubleshooting Guide](Troubleshooting)
+- [GitHub Discussions](https://github.com/darthnorse/dockmon/discussions)
+- [Report an Issue](https://github.com/darthnorse/dockmon/issues)

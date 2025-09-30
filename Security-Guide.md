@@ -2,16 +2,16 @@
 
 DockMon security architecture, best practices, and threat model.
 
-## 🔒 Security Overview
+## Security Overview
 
 DockMon is designed as a **single-user system** with strong authentication and security features:
 
-✅ Session-based authentication with secure cookies
-✅ Bcrypt password hashing (12 rounds)
-✅ HTTPS-only access (self-signed cert included)
-✅ Rate limiting on all endpoints
-✅ Security audit logging
-✅ Backend bound to localhost (127.0.0.1)
+- Session-based authentication with secure cookies
+- Bcrypt password hashing (12 rounds)
+- HTTPS-only access (self-signed cert included)
+- Rate limiting on all endpoints
+- Security audit logging
+- Backend bound to localhost (127.0.0.1)
 
 ## Authentication & Access Control
 
@@ -84,10 +84,10 @@ volumes:
 
 **DockMon cannot function without Docker socket access.** This is not a design flaw - it's inherent to Docker container management:
 
-✅ Monitor container status
-✅ Start/stop/restart containers
-✅ Read container logs
-✅ Subscribe to Docker events
+- Monitor container status
+- Start/stop/restart containers
+- Read container logs
+- Subscribe to Docker events
 
 ### Security Implications
 
@@ -97,11 +97,11 @@ volumes:
 - ⚠️ Weak password = easy compromise
 
 **Mitigations:**
-- ✅ Strong authentication (implemented)
-- ✅ Backend localhost-only binding (implemented)
-- ✅ Rate limiting (implemented)
-- ✅ Security audit logging (implemented)
-- ✅ **Do NOT expose to internet** (your responsibility)
+- Strong authentication (implemented)
+- Backend localhost-only binding (implemented)
+- Rate limiting (implemented)
+- Security audit logging (implemented)
+- **Do NOT expose to internet** (your responsibility)
 
 ---
 
@@ -209,12 +209,12 @@ DockMon logs security-critical events.
 
 ### What Gets Logged
 
-- ✅ Login attempts (success and failure)
-- ✅ Password changes
-- ✅ Host additions/removals
-- ✅ Privileged actions
-- ✅ Rate limit violations
-- ✅ Configuration changes
+- Login attempts (success and failure)
+- Password changes
+- Host additions/removals
+- Privileged actions
+- Rate limit violations
+- Configuration changes
 
 ### View Audit Logs
 
@@ -257,10 +257,10 @@ DockMon sets secure file permissions automatically:
 **Location:** `/app/data/dockmon.db`
 
 **Security features:**
-- ✅ File permissions: 600 (owner read/write only)
-- ✅ SQLAlchemy ORM (prevents SQL injection)
-- ✅ Parameterized queries
-- ✅ No raw SQL from user input
+- File permissions: 600 (owner read/write only)
+- SQLAlchemy ORM (prevents SQL injection)
+- Parameterized queries
+- No raw SQL from user input
 
 **Sensitive data stored:**
 - User passwords (bcrypt hashed)
@@ -326,25 +326,25 @@ session.query(Host).filter(Host.id == host_id).first()
 
 ### Required (Do These!)
 
-- ✅ **Change default password** immediately after first login
-- ✅ **Use strong passwords** (12+ characters, mixed case, numbers, symbols)
-- ✅ **Do NOT expose to internet** - use VPN for remote access
-- ✅ **Keep DockMon updated** - pull latest version regularly
+- **Change default password** immediately after first login
+- **Use strong passwords** (12+ characters, mixed case, numbers, symbols)
+- **Do NOT expose to internet** - use VPN for remote access
+- **Keep DockMon updated** - pull latest version regularly
 
 ### Recommended
 
-- ✅ **Run on dedicated management network** - separate from production
-- ✅ **Use firewall rules** - restrict port 8001 to specific IPs
-- ✅ **Review audit logs regularly** - check for suspicious activity
-- ✅ **Backup database securely** - encrypt backups
-- ✅ **Use TLS for remote Docker** - never insecure TCP
-- ✅ **Monitor rate limiting stats** - detect brute force attempts
+- **Run on dedicated management network** - separate from production
+- **Use firewall rules** - restrict port 8001 to specific IPs
+- **Review audit logs regularly** - check for suspicious activity
+- **Backup database securely** - encrypt backups
+- **Use TLS for remote Docker** - never insecure TCP
+- **Monitor rate limiting stats** - detect brute force attempts
 
 ### Nice to Have
 
-- 🔒 **Reverse proxy with additional auth** - Caddy/Traefik with basic auth
-- 🔒 **Network segmentation** - isolate DockMon on dedicated VLAN
-- 🔒 **Docker socket proxy** - use tecnativa/docker-socket-proxy for defense-in-depth
+- **Reverse proxy with additional auth** - Caddy/Traefik with basic auth
+- **Network segmentation** - isolate DockMon on dedicated VLAN
+- **Docker socket proxy** - use tecnativa/docker-socket-proxy for defense-in-depth
 
 ---
 
@@ -383,9 +383,9 @@ services:
 ```
 
 **Trade-offs:**
-- ✅ Better security
-- ❌ Additional complexity
-- ❌ Slightly higher latency
+- Better security
+- Additional complexity
+- Slightly higher latency
 
 ---
 
@@ -393,16 +393,16 @@ services:
 
 ### DockMon Is Designed For
 
-✅ Single-user, self-hosted deployments
-✅ Private networks (home lab, office)
-✅ Trusted environments with physical security
+- Single-user, self-hosted deployments
+- Private networks (home lab, office)
+- Trusted environments with physical security
 
 ### DockMon Is NOT Designed For
 
-❌ Multi-tenant SaaS deployments
-❌ Public internet exposure
-❌ Untrusted network environments
-❌ High-security/compliance-required environments
+- Multi-tenant SaaS deployments
+- Public internet exposure
+- Untrusted network environments
+- High-security/compliance-required environments
 
 ### Risk Assessment
 
@@ -427,15 +427,15 @@ services:
 
 ## What DockMon Does to Protect You
 
-✅ **Backend isolation** - API only accessible via Nginx
-✅ **Authentication required** - All endpoints except health check
-✅ **Rate limiting** - Prevents brute force and abuse
-✅ **Security auditing** - Logs all privileged actions
-✅ **Path traversal protection** - Sanitizes all file paths
-✅ **SQL injection protection** - Parameterized queries
-✅ **Secure file permissions** - Database (600), certs (600)
-✅ **Session security** - HTTPOnly, Secure, SameSite cookies
-✅ **Password security** - Bcrypt hashing with salt
+- **Backend isolation** - API only accessible via Nginx
+- **Authentication required** - All endpoints except health check
+- **Rate limiting** - Prevents brute force and abuse
+- **Security auditing** - Logs all privileged actions
+- **Path traversal protection** - Sanitizes all file paths
+- **SQL injection protection** - Parameterized queries
+- **Secure file permissions** - Database (600), certs (600)
+- **Session security** - HTTPOnly, Secure, SameSite cookies
+- **Password security** - Bcrypt hashing with salt
 
 ---
 

@@ -4,13 +4,13 @@ DockMon can be installed on any system that supports Docker. Choose your install
 
 ## Table of Contents
 
-- [Docker Compose (Recommended)](#docker-compose-recommended) ✅ Tested
-- [Docker Run](#docker-run) ✅ Tested
-- [unRAID](#unraid) ✅ Tested
-- [Synology NAS](#synology-nas) ⚠️ Untested
-- [QNAP NAS](#qnap-nas) ⚠️ Untested
-- [Proxmox LXC](#proxmox-lxc-coming-soon) 🚧 Coming Soon
-- [Building from Source](#building-from-source) ✅ Tested
+- [Docker Compose (Recommended)](#docker-compose-recommended) - Tested
+- [Docker Run](#docker-run) - Tested
+- [unRAID](#unraid) - Tested
+- [Synology NAS](#synology-nas) - ⚠️ Untested
+- [QNAP NAS](#qnap-nas) - ⚠️ Untested
+- [Proxmox LXC](#proxmox-lxc-coming-soon) - Coming Soon
+- [Building from Source](#building-from-source) - Tested
 
 ---
 

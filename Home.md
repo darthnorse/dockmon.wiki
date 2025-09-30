@@ -4,24 +4,24 @@
 
 DockMon is a comprehensive Docker container monitoring and management platform with real-time monitoring, intelligent auto-restart, multi-channel alerting, and complete event logging.
 
-## 🚀 Quick Links
+## Quick Links
 
 - **[Quick Start](Quick-Start)** - Get DockMon running in 5 minutes
 - **[Installation](Installation)** - Detailed installation guides for all platforms
 - **[User Guide](Dashboard)** - Learn how to use DockMon
 - **[Configuration](Configuration)** - Configure alerts, notifications, and settings
 
-## ✨ Key Features
+## Key Features
 
-- 🐳 **Multi-Host Monitoring** - Monitor containers across unlimited Docker hosts (local and remote)
-- 🔄 **Intelligent Auto-Restart** - Per-container auto-restart with configurable retry logic
-- 🚨 **Advanced Alerting** - Discord, Slack, Telegram, Pushover with customizable templates
-- 📊 **Real-Time Dashboard** - Drag-and-drop customizable widgets with WebSocket updates
-- 📝 **Event Logging** - Comprehensive audit trail of all container and system events
-- 🔒 **Secure** - Session-based authentication, rate limiting, mTLS for remote hosts
-- 📱 **Mobile-Friendly** - Responsive design that works on all devices
+- **Multi-Host Monitoring** - Monitor containers across unlimited Docker hosts (local and remote)
+- **Intelligent Auto-Restart** - Per-container auto-restart with configurable retry logic
+- **Advanced Alerting** - Discord, Slack, Telegram, Pushover with customizable templates
+- **Real-Time Dashboard** - Drag-and-drop customizable widgets with WebSocket updates
+- **Event Logging** - Comprehensive audit trail of all container and system events
+- **Secure** - Session-based authentication, rate limiting, mTLS for remote hosts
+- **Mobile-Friendly** - Responsive design that works on all devices
 
-## 📖 Documentation Structure
+## Documentation Structure
 
 ### Getting Started
 Start here if you're new to DockMon:
@@ -58,12 +58,12 @@ Configure DockMon for your needs:
 - [Troubleshooting](Troubleshooting) - Common issues and solutions
 - [FAQ](FAQ) - Frequently asked questions
 
-## 💬 Community & Support
+## Community & Support
 
-- 🐛 [Report Issues](https://github.com/darthnorse/dockmon/issues)
-- 💡 [Discussions](https://github.com/darthnorse/dockmon/discussions)
-- ⭐ [Star on GitHub](https://github.com/darthnorse/dockmon)
+- [Report Issues](https://github.com/darthnorse/dockmon/issues)
+- [Discussions](https://github.com/darthnorse/dockmon/discussions)
+- [Star on GitHub](https://github.com/darthnorse/dockmon)
 
-## 📄 License
+## License
 
 DockMon is released under the [MIT License](https://github.com/darthnorse/dockmon/blob/main/LICENSE).

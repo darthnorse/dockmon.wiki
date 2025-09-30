@@ -50,12 +50,12 @@ chmod +x setup-docker-mtls.sh
 
 ### What the Script Does
 
-1. ✅ Generates Certificate Authority (CA)
-2. ✅ Generates server certificates
-3. ✅ Generates client certificates
-4. ✅ Detects your system type (systemd, unRAID, Synology, etc.)
-5. ✅ Shows **exact commands** to configure Docker for your system
-6. ✅ Creates configuration files ready to use
+1. Generates Certificate Authority (CA)
+2. Generates server certificates
+3. Generates client certificates
+4. Detects your system type (systemd, unRAID, Synology, etc.)
+5. Shows **exact commands** to configure Docker for your system
+6. Creates configuration files ready to use
 
 ### What You Need to Do
 
@@ -171,7 +171,7 @@ See [mTLS Configuration](mTLS-Configuration) for complete manual setup instructi
 
 The setup script auto-detects and provides instructions for:
 
-### ✅ Tested Platforms
+### Tested Platforms
 - **Linux with systemd** (Ubuntu, Debian, RHEL, Fedora, CentOS)
 - **unRAID** (6.9+)
 
@@ -205,7 +205,7 @@ tcp://192.168.1.100:2375
 tcp://192.168.1.100:2376
 ```
 **Use for:** Production remote monitoring
-✅ **Always use port 2376 with TLS certificates**
+**Always use port 2376 with TLS certificates**
 
 ---
 
@@ -358,17 +358,17 @@ Leave all certificate fields empty.
 ## Security Best Practices
 
 ### Required
-- ✅ Always use mTLS for remote connections
-- ✅ Never expose Docker API without TLS
-- ✅ Use firewall rules to restrict access to specific IPs
-- ✅ Monitor Docker logs for unauthorized access attempts
+- Always use mTLS for remote connections
+- Never expose Docker API without TLS
+- Use firewall rules to restrict access to specific IPs
+- Monitor Docker logs for unauthorized access attempts
 
 ### Recommended
-- ✅ Rotate certificates every 90-365 days
-- ✅ Use strong passphrases for certificate keys
-- ✅ Store private keys securely (never commit to git)
-- ✅ Use VPN for additional security layer
-- ✅ Enable Docker audit logging
+- Rotate certificates every 90-365 days
+- Use strong passphrases for certificate keys
+- Store private keys securely (never commit to git)
+- Use VPN for additional security layer
+- Enable Docker audit logging
 
 ### Certificate Storage
 - DockMon stores certificates in SQLite database with 600 permissions

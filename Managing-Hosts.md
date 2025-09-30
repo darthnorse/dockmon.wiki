@@ -16,9 +16,9 @@ DockMon can monitor containers across **unlimited Docker hosts**, both local and
 
 **Connection:** Unix socket (`unix:///var/run/docker.sock`)
 
-**Setup:** ✅ **Automatic** - DockMon configures this on first run, no manual setup needed!
+**Setup:** **Automatic** - DockMon configures this on first run, no manual setup needed!
 
-**Security:** ✅ Secure - socket access is local only
+**Security:** Secure - socket access is local only
 
 ### Remote Docker Host
 
@@ -78,7 +78,7 @@ tcp://production.example.com:2376  # Remote with hostname
 ```
 
 **Important:**
-- Port **2376** = TLS (secure) ✅
+- Port **2376** = TLS (secure)
 - Port **2375** = No TLS (insecure) ⚠️
 - Always use port 2376 for remote hosts in production
 
@@ -128,24 +128,24 @@ When you save a host, DockMon automatically tests the connection.
 
 ### Possible Results
 
-**✅ Success**
+**Success**
 - Host appears in the host list
 - Shows "Online" status with green indicator
 - Containers immediately visible in dashboard
 
-**❌ Error: "Connection refused"**
+**Error: "Connection refused"**
 - Docker daemon is not listening on that port
 - Firewall blocking the connection
 - Wrong IP address or port
 - See [Troubleshooting](Troubleshooting#connection-refused-to-remote-host)
 
-**❌ Error: "Certificate verification failed"**
+**Error: "Certificate verification failed"**
 - Certificates don't match
 - Wrong CA, client cert, or client key
 - Certificates expired
 - See [Troubleshooting](Troubleshooting#certificate-verification-failed)
 
-**❌ Error: "Timeout"**
+**Error: "Timeout"**
 - Host is unreachable
 - Network issues
 - Docker daemon is slow to respond
@@ -210,17 +210,17 @@ If the connection fails, the host is **not added** and you'll see an error messa
 
 Hosts show their current status in the dashboard:
 
-### 🟢 Online
+### Online
 - Successfully connected to Docker daemon
 - Monitoring active
 - Containers visible
 
-### 🔴 Offline
+### Offline
 - Cannot connect to Docker daemon
 - Host may be down, or network issues
 - Containers not visible until reconnected
 
-### ⚠️ Error
+### Error
 - Connection issues
 - Authentication failures
 - Certificate problems
@@ -233,7 +233,7 @@ Hosts show their current status in the dashboard:
 
 DockMon indicates the security level of each host connection:
 
-### 🔒 Secure
+### Secure
 - Local Docker (Unix socket)
 - Remote Docker with mTLS (port 2376 with certificates)
 
@@ -280,10 +280,10 @@ HomeNAS-Docker
 ### First Run Auto-Setup
 
 When DockMon starts for the first time:
-1. ✅ Detects local Docker socket
-2. ✅ Automatically adds "Local Docker" host
-3. ✅ Begins monitoring immediately
-4. ✅ No manual configuration needed!
+1. Detects local Docker socket
+2. Automatically adds "Local Docker" host
+3. Begins monitoring immediately
+4. No manual configuration needed!
 
 **What if local Docker wasn't auto-added?**
 

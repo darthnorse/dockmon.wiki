@@ -81,7 +81,7 @@ DockMon uses WebSockets for real-time updates. Container status changes appear i
 Yes! DockMon features a drag-and-drop dashboard:
 - Drag widgets to rearrange
 - Resize widgets by dragging corners
-- Lock/unlock with the 🔒 button
+- Lock/unlock with the lock button
 - Your layout is automatically saved
 
 ---
@@ -122,12 +122,12 @@ Yes! Use custom templates with variables like `{CONTAINER_NAME}`, `{HOST_NAME}`,
 ### Is DockMon secure?
 
 DockMon implements security best practices:
-- ✅ Session-based authentication
-- ✅ Bcrypt password hashing
-- ✅ HTTPS-only
-- ✅ Rate limiting
-- ✅ Security audit logging
-- ✅ Backend localhost-only binding
+- Session-based authentication
+- Bcrypt password hashing
+- HTTPS-only
+- Rate limiting
+- Security audit logging
+- Backend localhost-only binding
 
 See [Security Guide](Security-Guide) for details.
 
@@ -182,8 +182,8 @@ Yes! See platform-specific guides:
 ### How many containers can DockMon handle?
 
 DockMon has been tested with:
-- ✅ 100+ containers (no issues)
-- ✅ 10+ hosts (no issues)
+- 100+ containers (no issues)
+- 10+ hosts (no issues)
 
 Performance depends on your hardware and polling interval.
 
@@ -346,7 +346,7 @@ Internationalization (i18n) is not currently supported but is planned for future
 
 ## Still have questions?
 
-- 📖 Check the [Wiki](Home) for detailed documentation
-- 🐛 [Report a bug](https://github.com/darthnorse/dockmon/issues)
-- 💬 [Ask in Discussions](https://github.com/darthnorse/dockmon/discussions)
-- 📧 Email: [your-email] (TODO: add your email)
+- Check the [Wiki](Home) for detailed documentation
+- [Report a bug](https://github.com/darthnorse/dockmon/issues)
+- [Ask in Discussions](https://github.com/darthnorse/dockmon/discussions)
+- Email: [your-email] (TODO: add your email)

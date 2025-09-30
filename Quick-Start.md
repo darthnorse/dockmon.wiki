@@ -6,11 +6,11 @@ Get DockMon running in under 5 minutes!
 
 DockMon runs on any system with Docker. Pick your installation method:
 
-- **🐧 Linux** (Ubuntu, Debian, RHEL, Fedora, etc.) - [Docker Compose Installation](Installation#docker-compose-recommended) ✅
-- **🖥️ unRAID** - [Installation Guide](Installation#unraid) ✅ Tested
-- **📦 Synology NAS** - [Installation Guide](Installation#synology-nas) ⚠️ Untested
-- **📦 QNAP NAS** - [Installation Guide](Installation#qnap-nas) ⚠️ Untested
-- **🔧 Other platforms** - [Full Installation Guide](Installation)
+- **Linux** (Ubuntu, Debian, RHEL, Fedora, etc.) - [Docker Compose Installation](Installation#docker-compose-recommended)
+- **unRAID** - [Installation Guide](Installation#unraid) - Tested
+- **Synology NAS** - [Installation Guide](Installation#synology-nas) - ⚠️ Untested
+- **QNAP NAS** - [Installation Guide](Installation#qnap-nas) - ⚠️ Untested
+- **Other platforms** - [Full Installation Guide](Installation)
 
 Follow the installation instructions for your platform, then return here to continue setup.
 
@@ -41,7 +41,7 @@ https://localhost:8001
 
 ## 4. What's Next?
 
-### Automatic Local Docker Setup ✅
+### Automatic Local Docker Setup
 
 DockMon automatically adds your local Docker instance on first startup. You should immediately see:
 - Your local Docker host listed

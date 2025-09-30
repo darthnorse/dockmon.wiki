@@ -4,10 +4,10 @@ Configure multi-channel notifications to get alerts when containers go down or e
 
 ## Supported Services
 
-- 🟦 **Discord** - Discord webhooks
-- 💬 **Slack** - Slack incoming webhooks
-- ✈️ **Telegram** - Telegram bot API
-- 📱 **Pushover** - Pushover push notifications
+- **Discord** - Discord webhooks
+- **Slack** - Slack incoming webhooks
+- **Telegram** - Telegram bot API
+- **Pushover** - Pushover push notifications
 
 ## Adding a Notification Channel
 
@@ -54,7 +54,7 @@ Discord webhooks are the easiest way to get alerts in Discord channels.
    - **Name:** `Production Discord` (or your preference)
    - **Type:** `Discord`
    - **Webhook URL:** Paste the URL you copied
-   - **Enabled:** ✅ Checked
+   - **Enabled:** Checked
 4. Click **"Test"** - you should see a test message in Discord
 5. Click **"Save"**
 
@@ -74,7 +74,7 @@ Discord webhooks are the easiest way to get alerts in Discord channels.
 ### Discord Message Format
 
 DockMon sends formatted Discord embeds with:
-- **Color coding:** 🔴 Red for errors, 🟢 Green for recovery
+- **Color coding:** Red for errors, Green for recovery
 - **Container name** and status
 - **Host information**
 - **Timestamp**
@@ -108,7 +108,7 @@ Slack incoming webhooks allow DockMon to post messages to Slack channels.
    - **Name:** `Slack Alerts` (or your preference)
    - **Type:** `Slack`
    - **Webhook URL:** Paste the URL you copied
-   - **Enabled:** ✅ Checked
+   - **Enabled:** Checked
 4. Click **"Test"** - you should see a test message in Slack
 5. Click **"Save"**
 
@@ -162,7 +162,7 @@ Telegram requires a bot token and chat ID.
    - **Type:** `Telegram`
    - **Bot Token:** Paste bot token from BotFather
    - **Chat ID:** Paste your user ID or group chat ID
-   - **Enabled:** ✅ Checked
+   - **Enabled:** Checked
 4. Click **"Test"** - you should receive a test message in Telegram
 5. Click **"Save"**
 
@@ -218,7 +218,7 @@ Pushover provides reliable push notifications to iOS, Android, and desktop.
    - **Type:** `Pushover`
    - **App Token:** Paste application API token
    - **User Key:** Paste your user key
-   - **Enabled:** ✅ Checked
+   - **Enabled:** Checked
 4. Click **"Test"** - you should receive a push notification
 5. Click **"Save"**
 
@@ -265,7 +265,7 @@ Customize the message format for all notification channels.
 ### Default Template
 
 ```markdown
-🚨 **DockMon Alert**
+**DockMon Alert**
 
 **Container:** `{CONTAINER_NAME}`
 **Host:** {HOST_NAME}
@@ -284,7 +284,7 @@ Alert: {CONTAINER_NAME} on {HOST_NAME} changed from {OLD_STATE} to {NEW_STATE}
 
 **Detailed:**
 ```
-🔴 Container Alert
+Container Alert
 
 Container: {CONTAINER_NAME} ({CONTAINER_ID})
 Host: {HOST_NAME}
@@ -323,10 +323,10 @@ All notification channels will use this template.
 ### Test Message Content
 
 Test messages include:
-- ✅ DockMon branding
-- 📋 "This is a test notification" message
-- 🕐 Current timestamp
-- 🔧 Channel configuration confirmation
+- DockMon branding
+- "This is a test notification" message
+- Current timestamp
+- Channel configuration confirmation
 
 ### Troubleshooting Tests
 
@@ -350,7 +350,7 @@ Test messages include:
 ### Edit a Channel
 
 1. Go to **Notifications** page
-2. Click the **Edit** icon (✏️) on the channel
+2. Click the **Edit** icon on the channel
 3. Modify configuration
 4. **Test** to verify changes
 5. **Save**
@@ -369,7 +369,7 @@ The channel will stop sending notifications but remains configured.
 ⚠️ **Warning:** If alert rules use ONLY this channel, those rules will also be deleted.
 
 1. Go to **Notifications** page
-2. Click the **Delete** icon (🗑️) on the channel
+2. Click the **Delete** icon on the channel
 3. Review which alert rules will be affected
 4. Confirm deletion
 

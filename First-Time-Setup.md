@@ -57,10 +57,10 @@ DockMon automatically configures local Docker monitoring on first run.
 ### Check Your Dashboard
 
 You should see:
-- ✅ **"Local Docker"** host listed
-- ✅ All running containers visible
-- ✅ Green "online" status indicator
-- ✅ Real-time container updates
+- **"Local Docker"** host listed
+- All running containers visible
+- Green "online" status indicator
+- Real-time container updates
 
 ### If Local Docker Isn't Showing
 
@@ -100,7 +100,7 @@ Each container shows:
 ### Widget System
 - **Drag & Drop** - Rearrange widgets
 - **Resize** - Drag corners to resize
-- **Lock/Unlock** - Toggle edit mode (🔒 icon)
+- **Lock/Unlock** - Toggle edit mode (lock icon)
 
 ## 5. Configure Remote Hosts (Optional)
 
@@ -161,7 +161,7 @@ Automatically restart containers that crash.
 ### Enable for a Container
 
 1. Find the container card on the dashboard
-2. Click the **Auto-Restart toggle** (🔄 icon)
+2. Click the **Auto-Restart toggle**
 3. Container will automatically restart if it stops
 
 ### Configure Retry Settings
