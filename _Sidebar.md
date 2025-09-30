@@ -9,6 +9,8 @@
 - [Managing Hosts](Managing-Hosts)
 - [Container Operations](Container-Operations)
 - [Auto-Restart](Auto-Restart)
+- [Event Viewer](Event-Viewer)
+- [Container Logs](Container-Logs)
 
 **Configuration**
 - [Alert Rules](Alert-Rules)
