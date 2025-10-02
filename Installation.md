@@ -104,7 +104,27 @@ Open `https://localhost:8001` and login with `admin` / `dockmon123`
 
 Install DockMon on unRAID servers.
 
-### Method 1: Docker Compose (Recommended)
+### Method 1: Community Applications (Coming Soon)
+
+DockMon will be available in Community Applications soon!
+
+### Method 2: Manual Docker Run
+
+1. **SSH into unRAID**
+
+2. **Run DockMon:**
+   ```bash
+   docker run -d \
+     --name=dockmon \
+     --restart unless-stopped \
+     -p 8001:443 \
+     -v /mnt/user/appdata/dockmon:/app/data \
+     -v /var/run/docker.sock:/var/run/docker.sock \
+     -e TZ=America/New_York \
+     darthnorse/dockmon:latest
+   ```
+
+### Method 3: Docker Compose
 
 1. **Install Compose Plugin** (if not already installed)
    - Go to Apps → Search for "Compose Manager"
@@ -129,26 +149,6 @@ Install DockMon on unRAID servers.
          interval: 30s
          timeout: 10s
          retries: 3
-   ```
-
-### Method 2: Community Applications (Coming Soon)
-
-DockMon will be available in Community Applications soon!
-
-### Method 3: Manual Docker Run
-
-1. **SSH into unRAID**
-
-2. **Run DockMon:**
-   ```bash
-   docker run -d \
-     --name=dockmon \
-     --restart unless-stopped \
-     -p 8001:443 \
-     -v /mnt/user/appdata/dockmon:/app/data \
-     -v /var/run/docker.sock:/var/run/docker.sock \
-     -e TZ=America/New_York \
-     darthnorse/dockmon:latest
    ```
 
 ### Access
