@@ -38,7 +38,7 @@ services:
     ports:
       - "8001:443"
     environment:
-      - TZ=UTC
+      - TZ=America/New_York
     volumes:
       - dockmon_data:/app/data
       - /var/run/docker.sock:/var/run/docker.sock
@@ -90,7 +90,7 @@ docker run -d \
   -p 8001:443 \
   -v dockmon_data:/app/data \
   -v /var/run/docker.sock:/var/run/docker.sock \
-  -e TZ=UTC \
+  -e TZ=America/New_York \
   darthnorse/dockmon:latest
 ```
 
@@ -114,16 +114,21 @@ Install DockMon on unRAID servers.
    ```yaml
    services:
      dockmon:
-       image: darthnorse/dockmon:latest  # or build locally
+       image: darthnorse/dockmon:latest
        container_name: dockmon
        restart: unless-stopped
        ports:
          - "8001:443"
        environment:
-         - TZ=America/New_York  # Your timezone
+         - TZ=America/New_York
        volumes:
          - /mnt/user/appdata/dockmon:/app/data
          - /var/run/docker.sock:/var/run/docker.sock
+       healthcheck:
+         test: ["CMD", "curl", "-k", "-f", "https://localhost:443/health"]
+         interval: 30s
+         timeout: 10s
+         retries: 3
    ```
 
 ### Method 2: Community Applications (Coming Soon)
