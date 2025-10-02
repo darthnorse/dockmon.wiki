@@ -27,11 +27,29 @@ The easiest way to install DockMon.
 
 ### Installation Steps
 
-1. **Clone the repository:**
+1. **Create a docker-compose.yml file:**
 
-```bash
-git clone https://github.com/darthnorse/dockmon.git
-cd dockmon
+```yaml
+services:
+  dockmon:
+    image: darthnorse/dockmon:latest
+    container_name: dockmon
+    restart: unless-stopped
+    ports:
+      - "8001:443"
+    environment:
+      - TZ=UTC
+    volumes:
+      - dockmon_data:/app/data
+      - /var/run/docker.sock:/var/run/docker.sock
+    healthcheck:
+      test: ["CMD", "curl", "-k", "-f", "https://localhost:443/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+volumes:
+  dockmon_data:
 ```
 
 2. **Start DockMon:**
@@ -46,14 +64,10 @@ Open `https://localhost:8001` and login with `admin` / `dockmon123`
 
 ### Configuration
 
-The default `docker-compose.yml` includes:
-- HTTPS on port 8001
-- Persistent data volume
-- Local Docker socket access
-- Health checks
-- Automatic restart
-
-To customize, edit `docker-compose.yml` before starting.
+Customize the compose file before starting:
+- Change `TZ` to your timezone (e.g., `America/New_York`)
+- Change port `8001` to your preferred port
+- Add additional environment variables as needed
 
 ---
 
@@ -70,12 +84,6 @@ Install DockMon with a single `docker run` command.
 ### Installation
 
 ```bash
-# Build the image (first time only)
-git clone https://github.com/darthnorse/dockmon.git
-cd dockmon
-docker build -f docker/Dockerfile -t dockmon:latest .
-
-# Run DockMon
 docker run -d \
   --name=dockmon \
   --restart unless-stopped \
@@ -83,7 +91,7 @@ docker run -d \
   -v dockmon_data:/app/data \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e TZ=UTC \
-  dockmon:latest
+  darthnorse/dockmon:latest
 ```
 
 ### Access
@@ -126,15 +134,7 @@ DockMon will be available in Community Applications soon!
 
 1. **SSH into unRAID**
 
-2. **Build DockMon:**
-   ```bash
-   cd /mnt/user/appdata
-   git clone https://github.com/darthnorse/dockmon.git
-   cd dockmon
-   docker build -f docker/Dockerfile -t dockmon:latest .
-   ```
-
-3. **Run DockMon:**
+2. **Run DockMon:**
    ```bash
    docker run -d \
      --name=dockmon \
@@ -143,7 +143,7 @@ DockMon will be available in Community Applications soon!
      -v /mnt/user/appdata/dockmon:/app/data \
      -v /var/run/docker.sock:/var/run/docker.sock \
      -e TZ=America/New_York \
-     dockmon:latest
+     darthnorse/dockmon:latest
    ```
 
 ### Access
@@ -172,11 +172,11 @@ Install DockMon on Synology DSM 7.0+.
 
 1. **Download DockMon Image**
    - Open Docker app in DSM
-   - Go to Registry → Search for "dockmon" (when published)
-   - Or build manually (see below)
+   - Go to Registry → Search for "darthnorse/dockmon"
+   - Download the `latest` tag
 
 2. **Create Container**
-   - Image: `dockmon:latest`
+   - Image: `darthnorse/dockmon:latest`
    - Container Name: `dockmon`
    - Enable auto-restart
 
@@ -191,8 +191,6 @@ Install DockMon on Synology DSM 7.0+.
 
 5. **Environment Variables**
    - `TZ` = Your timezone (e.g., `America/New_York`)
-   - `PYTHONPATH` = `/app/backend`
-   - `PYTHONUNBUFFERED` = `1`
 
 6. **Start Container**
 
@@ -208,21 +206,15 @@ sudo -i
 # Create data directory
 mkdir -p /volume1/docker/dockmon
 
-# Clone and build
-cd /volume1/docker
-git clone https://github.com/darthnorse/dockmon.git
-cd dockmon
-docker build -f docker/Dockerfile -t dockmon:latest .
-
 # Run container
 docker run -d \
   --name=dockmon \
   --restart unless-stopped \
   -p 8001:443 \
-  -v /volume1/docker/dockmon/data:/app/data \
+  -v /volume1/docker/dockmon:/app/data \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e TZ=America/New_York \
-  dockmon:latest
+  darthnorse/dockmon:latest
 ```
 
 ### Access
@@ -250,9 +242,9 @@ Install DockMon on QNAP Container Station.
 2. **Create Container**
    - Click "Create" → "Create Application"
 
-3. **Build or Pull Image**
-   - Option A: Search for `dockmon` (when published)
-   - Option B: Build from source (see below)
+3. **Pull Image**
+   - Search for `darthnorse/dockmon`
+   - Select `latest` tag
 
 4. **Configure Container**
    - Name: `dockmon`
@@ -276,21 +268,15 @@ ssh admin@qnap-ip
 # Create directory
 mkdir -p /share/Container/dockmon
 
-# Clone and build
-cd /share/Container
-git clone https://github.com/darthnorse/dockmon.git
-cd dockmon
-docker build -f docker/Dockerfile -t dockmon:latest .
-
 # Run container
 docker run -d \
   --name=dockmon \
   --restart unless-stopped \
   -p 8001:443 \
-  -v /share/Container/dockmon/data:/app/data \
+  -v /share/Container/dockmon:/app/data \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e TZ=America/New_York \
-  dockmon:latest
+  darthnorse/dockmon:latest
 ```
 
 ### Access
@@ -374,11 +360,18 @@ After installation on any platform:
 To upgrade to the latest version:
 
 ```bash
-cd dockmon
-git pull
+docker compose pull
 docker compose down
-docker compose build --no-cache
 docker compose up -d
+```
+
+Or if using `docker run`:
+
+```bash
+docker stop dockmon
+docker rm dockmon
+docker pull darthnorse/dockmon:latest
+# Then run the docker run command again
 ```
 
 Your data will be preserved in the `dockmon_data` volume.

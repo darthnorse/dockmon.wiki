@@ -79,13 +79,13 @@ docker ps | grep dockmon
 docker logs dockmon
 
 # Check health
-curl -k https://localhost:8001
+curl -k https://localhost:8001/health
 ```
 
 You should see:
 - Container status: `healthy`
 - Logs showing successful startup
-- DockMon login page when accessing the URL
+- Health check returning `{"status":"healthy"}`
 
 ## Troubleshooting
 
