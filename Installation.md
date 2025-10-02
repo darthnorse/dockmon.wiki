@@ -124,33 +124,6 @@ DockMon will be available in Community Applications soon!
      darthnorse/dockmon:latest
    ```
 
-### Method 3: Docker Compose
-
-1. **Install Compose Plugin** (if not already installed)
-   - Go to Apps → Search for "Compose Manager"
-   - Install and configure
-
-2. **Add DockMon Compose Stack**
-   ```yaml
-   services:
-     dockmon:
-       image: darthnorse/dockmon:latest
-       container_name: dockmon
-       restart: unless-stopped
-       ports:
-         - "8001:443"
-       environment:
-         - TZ=America/New_York
-       volumes:
-         - /mnt/user/appdata/dockmon:/app/data
-         - /var/run/docker.sock:/var/run/docker.sock
-       healthcheck:
-         test: ["CMD", "curl", "-k", "-f", "https://localhost:443/health"]
-         interval: 30s
-         timeout: 10s
-         retries: 3
-   ```
-
 ### Access
 
 Open `https://[unraid-ip]:8001`
