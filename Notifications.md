@@ -8,6 +8,8 @@ Configure multi-channel notifications to get alerts when containers go down or e
 - **Slack** - Slack incoming webhooks
 - **Telegram** - Telegram bot API
 - **Pushover** - Pushover push notifications
+- **Gotify** - Self-hosted notification server
+- **SMTP** - Email notifications via SMTP
 
 ## Adding a Notification Channel
 
@@ -17,7 +19,7 @@ Configure multi-channel notifications to get alerts when containers go down or e
 2. Click **"Add Channel"** button
 3. Fill in details:
    - **Name:** Descriptive name (e.g., "Production Alerts Discord")
-   - **Type:** Select service (Discord, Slack, Telegram, Pushover)
+   - **Type:** Select service (Discord, Slack, Telegram, Pushover, Gotify, SMTP)
    - **Configuration:** Enter service-specific details (see below)
    - **Enabled:** Check to activate
 4. Click **"Test"** to verify configuration
@@ -238,6 +240,214 @@ Pushover provides reliable push notifications to iOS, Android, and desktop.
 
 ---
 
+## Gotify Setup
+
+Gotify is a self-hosted notification server perfect for privacy-conscious users.
+
+### Step 1: Install Gotify Server
+
+**Using Docker (Recommended):**
+
+```bash
+docker run -d \
+  --name gotify \
+  -p 8080:80 \
+  -v /path/to/gotify/data:/app/data \
+  gotify/server
+```
+
+**Using Docker Compose:**
+
+```yaml
+version: "3"
+services:
+  gotify:
+    image: gotify/server
+    ports:
+      - "8080:80"
+    volumes:
+      - /path/to/gotify/data:/app/data
+    restart: unless-stopped
+```
+
+Access Gotify at `http://your-server-ip:8080`
+
+Default credentials: `admin` / `admin` (change immediately!)
+
+### Step 2: Create Gotify Application
+
+1. **Log in to Gotify** web interface
+2. Click **"Apps"** in the sidebar
+3. Click **"Create Application"**
+4. Enter:
+   - **Name:** `DockMon`
+   - **Description:** Docker container monitoring alerts
+5. Click **"Create"**
+6. **Copy the token** that appears (looks like `AaBbCcDd123456`)
+
+⚠️ **Important:** The token is only shown once! Save it immediately.
+
+### Add to DockMon
+
+1. In DockMon, go to **Notifications** page
+2. Click **"Add Channel"**
+3. Enter:
+   - **Name:** `Gotify Alerts`
+   - **Type:** `Gotify`
+   - **Server URL:** Your Gotify server URL (e.g., `http://192.168.1.100:8080`)
+   - **App Token:** Paste the token you copied
+   - **Enabled:** Checked
+4. Click **"Test"** - you should see a notification in Gotify
+5. Click **"Save"**
+
+### Example Configuration
+
+```json
+{
+  "name": "Gotify Alerts",
+  "type": "gotify",
+  "config": {
+    "server_url": "http://192.168.1.100:8080",
+    "app_token": "AaBbCcDd123456"
+  },
+  "enabled": true
+}
+```
+
+### Priority Levels
+
+Gotify notifications include priority levels:
+- **Priority 5 (Normal):** Info messages, container starts/stops
+- **Priority 8 (High):** Critical events, container crashes, OOM events
+
+### Mobile App
+
+Download the Gotify mobile app:
+- **Android:** [Google Play](https://play.google.com/store/apps/details?id=com.github.gotify)
+- **F-Droid:** [F-Droid Store](https://f-droid.org/packages/com.github.gotify/)
+
+Configure the app to point to your Gotify server URL.
+
+---
+
+## SMTP Setup (Email)
+
+Send email notifications using any SMTP server (Gmail, Outlook, custom server, etc.).
+
+### Gmail Setup (Recommended for Testing)
+
+Gmail requires an **App Password** (not your regular password).
+
+#### Step 1: Enable 2-Factor Authentication
+
+1. Go to https://myaccount.google.com/security
+2. Enable **2-Step Verification** if not already enabled
+
+#### Step 2: Create App Password
+
+1. Go to https://myaccount.google.com/apppasswords
+2. Select:
+   - **App:** Mail
+   - **Device:** Other (Custom name) → Enter `DockMon`
+3. Click **"Generate"**
+4. **Copy the 16-character password** (looks like `abcd efgh ijkl mnop`)
+
+### Add to DockMon
+
+1. In DockMon, go to **Notifications** page
+2. Click **"Add Channel"**
+3. Enter:
+   - **Name:** `Email Alerts`
+   - **Type:** `SMTP`
+   - **SMTP Server:** `smtp.gmail.com` (or your SMTP server)
+   - **SMTP Port:** `587` (STARTTLS) or `465` (SSL/TLS)
+   - **Username:** Your email address
+   - **Password:** App password (for Gmail) or your email password
+   - **From Email:** Your email address
+   - **To Email:** Destination email address (can be the same)
+   - **Use TLS/STARTTLS:** Checked (for ports 587/465)
+   - **Enabled:** Checked
+4. Click **"Test"** - you should receive a test email
+5. Click **"Save"**
+
+### Example Configuration (Gmail)
+
+```json
+{
+  "name": "Email Alerts",
+  "type": "smtp",
+  "config": {
+    "smtp_host": "smtp.gmail.com",
+    "smtp_port": 587,
+    "smtp_user": "your-email@gmail.com",
+    "smtp_password": "abcd efgh ijkl mnop",
+    "from_email": "your-email@gmail.com",
+    "to_email": "alerts@example.com",
+    "use_tls": true
+  },
+  "enabled": true
+}
+```
+
+### Common SMTP Servers
+
+| Provider | SMTP Server | Port | TLS |
+|----------|-------------|------|-----|
+| **Gmail** | `smtp.gmail.com` | 587 or 465 | ✓ |
+| **Outlook/Hotmail** | `smtp-mail.outlook.com` | 587 | ✓ |
+| **Yahoo** | `smtp.mail.yahoo.com` | 587 or 465 | ✓ |
+| **iCloud** | `smtp.mail.me.com` | 587 | ✓ |
+| **Office 365** | `smtp.office365.com` | 587 | ✓ |
+| **SendGrid** | `smtp.sendgrid.net` | 587 | ✓ |
+| **Mailgun** | `smtp.mailgun.org` | 587 | ✓ |
+
+### Custom SMTP Server
+
+For self-hosted or corporate SMTP servers:
+
+1. Contact your IT department for:
+   - SMTP server hostname
+   - Port number (usually 25, 587, or 465)
+   - Authentication credentials
+   - TLS requirements
+2. Enter these details in DockMon SMTP configuration
+3. Test to verify
+
+### Email Format
+
+DockMon sends **multipart emails** with:
+- **Plain text version** - For email clients that don't support HTML
+- **HTML version** - Styled with dark theme for readability
+
+### Troubleshooting SMTP
+
+**Authentication Failed:**
+- For Gmail: Use App Password, not regular password
+- Verify username is the full email address
+- Check password is entered correctly (no spaces)
+
+**Connection Errors:**
+- Verify SMTP server hostname is correct
+- Check port number (587 for STARTTLS, 465 for SSL/TLS, 25 for unencrypted)
+- Verify firewall allows outbound SMTP connections
+- For self-hosted: Check server is accessible from DockMon container
+
+**TLS Errors:**
+- Port 587: Enable "Use TLS/STARTTLS"
+- Port 465: Enable "Use TLS/STARTTLS"
+- Port 25: Disable "Use TLS/STARTTLS" (unencrypted - not recommended)
+
+**Missing Dependency:**
+If you see "SMTP support requires 'aiosmtplib' package":
+```bash
+# Install in DockMon container
+docker exec -it dockmon pip install aiosmtplib
+```
+
+Or rebuild DockMon with the dependency included.
+
+---
+
 ## Custom Alert Templates
 
 Customize the message format for all notification channels.
@@ -336,6 +546,8 @@ Test messages include:
 - For Discord: Verify channel permissions
 - For Telegram: Verify bot is in the chat
 - For Pushover: Verify app is installed and logged in
+- For Gotify: Verify server URL is accessible and token is correct
+- For SMTP: Verify credentials and check spam/junk folder
 
 **Error messages:**
 - `401 Unauthorized` - Invalid credentials
