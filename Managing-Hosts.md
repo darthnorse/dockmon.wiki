@@ -34,14 +34,14 @@ DockMon can monitor containers across **unlimited Docker hosts**, both local and
 
 ## Adding a Host
 
-### Method 1: Via Dashboard
+### Method 1: Via Hosts Page
 
-1. Go to **Host Management** page (sidebar)
+1. Navigate to **Hosts** in the sidebar
 2. Click **"Add Host"** button
 3. Fill in the host details (see below)
 4. Click **"Save"**
 5. DockMon will test the connection automatically
-6. If successful, the host appears in the list
+6. If successful, the host appears in the table
 7. If failed, an error message will show what went wrong
 
 ### Method 2: During First Run
@@ -158,9 +158,9 @@ If the connection fails, the host is **not added** and you'll see an error messa
 
 ### Update Host Details
 
-1. Go to **Host Management** page
-2. Find the host in the list
-3. Click the **Edit** icon (✏️)
+1. Navigate to **Hosts** in the sidebar
+2. Find the host in the table
+3. Click the **Edit** icon in the Actions column
 4. Modify any fields
 5. Click **"Save"**
 6. DockMon will test the new connection automatically
@@ -187,9 +187,9 @@ If the connection fails, the host is **not added** and you'll see an error messa
 
 ### Delete a Host
 
-1. Go to **Host Management** page
-2. Find the host in the list
-3. Click the **Delete** icon (🗑️)
+1. Navigate to **Hosts** in the sidebar
+2. Find the host in the table
+3. Click the **Delete** icon in the Actions column
 4. Confirm deletion
 
 **⚠️ Warning:** This will:
@@ -203,6 +203,100 @@ If the connection fails, the host is **not added** and you'll see an error messa
 - Containers continue running on the host
 - Auto-restart configurations are lost
 - You can re-add the host later (starts fresh)
+
+---
+
+## Viewing Host Details
+
+### Opening Host Details
+
+**Default behavior** (Simplified Workflow enabled):
+- Click on a host card in the Dashboard to open the full host details modal
+
+**Alternative behavior** (Simplified Workflow disabled):
+- Click on a host card to open the drawer (side panel)
+- The drawer provides quick access to host information
+
+**Toggle workflow**: Settings → Dashboard → Simplified Workflow
+
+### Host Details Modal
+
+The host details modal provides comprehensive information about a specific host.
+
+#### KPI Cards (Header)
+
+At the top of the modal, four KPI cards show:
+- **Total Containers** - Total number of containers on this host
+- **Running** (green) - Number of running containers
+- **Stopped** - Number of stopped/exited containers
+- **Alerts** - Number of active alerts for this host
+
+#### Overview Tab
+
+**Left Column:**
+
+**Host Information**
+- **Address**: Docker connection URL (unix socket or TCP address)
+- **OS**: Operating system version
+- **Docker Version**: Docker daemon version
+- **CPU**: Number of CPU cores
+- **Memory**: Total system memory
+
+**Tags**
+- View all tags assigned to this host
+- Click "+ Edit" to add/remove tags
+- Tags help organize hosts and can be used for filtering and alert targeting
+
+**Recent Events**
+- Last 3 events for this host
+- Shows timestamp, severity, and event title
+- Click the Events tab for full event history
+
+**Right Column:**
+
+**Live Stats** - Real-time performance metrics with sparkline charts:
+- **CPU Usage**: Current CPU percentage with historical chart
+- **Memory Usage**: Current memory usage with historical chart
+- **Network Traffic**: Current network throughput (bytes/sec) with historical chart
+
+All charts update in real-time via WebSocket connection.
+
+#### Containers Tab
+
+Displays the full container table filtered to show only containers running on this host.
+
+**Features:**
+- All standard container table functionality
+- Start/stop/restart individual containers
+- View container details
+- Bulk select and perform batch operations
+- Sort and filter containers
+- View container stats, logs, and events
+
+See [Container Operations](Container-Operations) for detailed container management.
+
+#### Events Tab
+
+Comprehensive event history for this host with advanced filtering and export.
+
+**Filtering Options:**
+- **Time Range**: Last 1 hour, 6 hours, 12 hours, 24 hours, 48 hours, 7 days, 30 days, or All time
+- **Severity**: Filter by critical, error, warning, or info
+- **Category**: Filter by container, host, system, network, or volume events
+- **Container**: Search and select specific containers to view their events
+- **Search**: Free-text search across event title, message, and container name
+
+**Actions:**
+- **Export CSV**: Download filtered events as CSV file
+- **Sort Order**: Toggle between newest first (default) and oldest first
+- **Reset**: Clear all filters and return to defaults
+
+**Event Display:**
+- Shows timestamp, severity (color-coded), and event details
+- Expandable rows with full event information
+- Event count footer shows total matching events
+
+See [Event Viewer](Event-Viewer) for more on working with events.
 
 ---
 

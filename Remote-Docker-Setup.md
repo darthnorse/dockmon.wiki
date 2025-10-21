@@ -187,6 +187,8 @@ The setup script auto-detects and provides instructions for:
 - **TrueNAS**
 - **Alpine Linux** (OpenRC)
 
+**Note for Alpine Linux users:** DockMon v2 uses Alpine 3.x with OpenSSL 3.x, which has stricter certificate validation. Ensure your mTLS certificates include proper Subject Alternative Names (SANs) for hostname/IP matching.
+
 See [Platform Guides](Platform-Guides) for detailed platform-specific instructions.
 
 ---
@@ -254,6 +256,12 @@ SSL: CERTIFICATE_VERIFY_FAILED
 2. Check certificate wasn't regenerated on remote host
 3. Verify certificate hasn't expired
 4. Ensure hostname/IP matches certificate SAN
+
+**v2-specific:** DockMon v2 uses Alpine Linux with OpenSSL 3.x, which enforces stricter certificate validation:
+- Certificates **must** include Subject Alternative Names (SANs)
+- Hostname/IP in DockMon URL must match certificate SAN entries
+- If upgrading from v1, you may need to regenerate certificates with proper SANs
+- Use the setup script which automatically generates OpenSSL 3.x-compatible certificates
 
 ### Docker Won't Start After Configuration
 

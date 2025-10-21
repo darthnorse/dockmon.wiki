@@ -4,7 +4,7 @@ DockMon security architecture, best practices, and threat model.
 
 ## Security Overview
 
-DockMon is designed as a **single-user system** with strong authentication and security features:
+DockMon v2 is designed as a **single-user system** with strong authentication and security features:
 
 - Session-based authentication with secure cookies
 - Bcrypt password hashing (12 rounds)
@@ -12,6 +12,21 @@ DockMon is designed as a **single-user system** with strong authentication and s
 - Rate limiting on all endpoints
 - Security audit logging
 - Backend bound to localhost (127.0.0.1)
+
+### v2 Security Improvements
+
+DockMon v2 introduces significant security enhancements:
+
+**Base Image:**
+- Alpine Linux 3.x (minimal attack surface)
+- Python 3.13 (latest security patches)
+- OpenSSL 3.x (stricter certificate validation)
+
+**Architecture:**
+- Multi-stage Docker build (reduced image size)
+- Go-based stats service (memory-safe, high performance)
+- Supervisor process management (proper signal handling)
+- SQLAlchemy 2.0 with Alembic migrations (schema versioning)
 
 ## Authentication & Access Control
 
@@ -136,7 +151,7 @@ uvicorn.run(
 
 ### TLS Certificate
 
-DockMon includes a self-signed certificate that's auto-generated on first run.
+DockMon includes a self-signed certificate that's auto-generated on first run using OpenSSL 3.x.
 
 **For private use:** The self-signed cert is adequate and secure.
 
@@ -146,7 +161,7 @@ DockMon includes a self-signed certificate that's auto-generated on first run.
 # Option 1: Replace certificate files
 docker cp your-cert.crt dockmon:/etc/nginx/certs/dockmon.crt
 docker cp your-cert.key dockmon:/etc/nginx/certs/dockmon.key
-docker exec dockmon nginx -s reload
+docker exec dockmon supervisorctl restart nginx
 
 # Option 2: Mount your certificates
 # Edit docker-compose.yml:
@@ -156,6 +171,8 @@ volumes:
 ```
 
 **For Let's Encrypt:** Use a reverse proxy (Caddy, Traefik) in front of DockMon.
+
+**v2 Note:** Certificates are generated with OpenSSL 3.x, which produces certificates compatible with modern security standards.
 
 ---
 
@@ -239,14 +256,17 @@ DockMon logs security-critical events.
 
 ## File Permissions
 
-DockMon sets secure file permissions automatically:
+DockMon v2 sets secure file permissions automatically:
 
 | File/Directory | Permissions | Owner |
 |----------------|-------------|-------|
 | Database (`dockmon.db`) | 600 | app user |
-| TLS certificates | 600 | app user |
+| TLS certificates (private keys) | 600 | app user |
+| TLS certificates (public certs) | 644 | app user |
 | Data directory | 700 | app user |
 | Nginx config | 644 | root |
+
+**v2 Note:** The Alpine-based container runs with minimal privileges, and all sensitive files are protected with strict permissions set during startup.
 
 ---
 
@@ -436,27 +456,6 @@ services:
 - **Secure file permissions** - Database (600), certs (600)
 - **Session security** - HTTPOnly, Secure, SameSite cookies
 - **Password security** - Bcrypt hashing with salt
-
----
-
-## Reporting Security Issues
-
-Found a security vulnerability?
-
-**Please report it privately:**
-1. Email: [your-email@example.com] (TODO: add your email)
-2. Or: Create a private security advisory on GitHub
-3. Do NOT create public issues for security bugs
-
-**What to include:**
-- Description of vulnerability
-- Steps to reproduce
-- Impact assessment
-- Suggested fix (if any)
-
-**Response time:**
-- Initial response: 48 hours
-- Fix and patch: 7-14 days
 
 ---
 

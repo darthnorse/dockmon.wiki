@@ -8,9 +8,35 @@ Quick answers to common questions about DockMon.
 
 DockMon is a comprehensive Docker container monitoring and management platform with real-time monitoring, intelligent auto-restart, multi-channel alerting, and event logging. It helps you keep track of Docker containers across multiple hosts and automatically recover from failures.
 
+**Current version:** v2.0.0 (major rewrite with enhanced security and performance)
+
 ### Is DockMon free?
 
 Yes! DockMon is open source and released under the MIT License. Free for personal and commercial use.
+
+### What's new in v2?
+
+DockMon v2 is a complete rewrite with significant improvements:
+
+**Architecture:**
+- React frontend (replaced legacy UI)
+- Alpine Linux base (minimal attack surface)
+- Go stats service (high performance, memory-safe)
+- Python 3.13 backend
+- SQLAlchemy 2.0 with Alembic migrations
+
+**Security:**
+- OpenSSL 3.x (stricter certificate validation)
+- Supervisor process management
+- Enhanced rate limiting
+- Improved audit logging
+
+**Performance:**
+- Multi-stage Docker build (smaller image)
+- Optimized container stats collection
+- Faster WebSocket updates
+
+See the [Migration Guide](Migration-Guide) for upgrade instructions.
 
 ### Does DockMon work with Docker Swarm or Kubernetes?
 
@@ -26,16 +52,22 @@ Yes! DockMon can monitor Docker hosts anywhere on your network using secure mTLS
 
 ### What are the system requirements?
 
+**DockMon v2 Requirements:**
+
 **Minimum:**
 - Docker Engine 20.10+
+- Docker Compose 2.0+
 - 2GB RAM
 - 1GB disk space
 - Port 8001 available
 
 **Recommended:**
 - Docker Engine 24.0+
+- Docker Compose 2.20+
 - 4GB RAM
 - 5GB disk space
+
+**Note:** v2 has a smaller footprint than v1 thanks to Alpine Linux and multi-stage builds.
 
 ### Can I run DockMon without Docker?
 
@@ -260,9 +292,50 @@ Configure in Settings → Event Retention. You can also manually clean up old ev
 
 ---
 
+## Version & Upgrades
+
+### Should I upgrade to v2?
+
+**Yes, if:**
+- You want better security (Alpine, OpenSSL 3.x)
+- You want better performance (Go stats service)
+- You want modern UI (React frontend)
+- You're starting fresh
+
+**Wait if:**
+- You have complex custom alert rules (need manual recreation)
+- You rely on v1-specific features
+- You need time to regenerate mTLS certificates
+
+### Can I downgrade from v2 to v1?
+
+Not recommended. v2 uses a different database schema and alert system. Downgrading requires:
+
+1. Backup v2 database
+2. Restore v1 database backup
+3. Manually reconfigure hosts and alerts
+
+### What breaks when upgrading from v1 to v2?
+
+**Requires recreation:**
+- Alert rules (schema changed)
+- mTLS certificates (OpenSSL 3.x stricter validation)
+
+**Automatically migrated:**
+- Hosts and configurations
+- Container history
+- Event logs
+- User accounts
+
+See [Migration Guide](Migration-Guide) for detailed upgrade instructions.
+
+---
+
 ## Updates & Upgrades
 
 ### How do I update DockMon?
+
+**For v2 updates (v2.x to v2.y):**
 
 ```bash
 cd dockmon
@@ -273,6 +346,10 @@ docker compose up -d
 ```
 
 Your data is preserved in the `dockmon_data` volume.
+
+**For v1 to v2 upgrade:**
+
+See the [Migration Guide](Migration-Guide) for detailed instructions. The v1→v2 upgrade includes automatic database migration but requires manual steps for certificates and alert rules.
 
 ### Will updates break my configuration?
 
@@ -287,11 +364,25 @@ The database schema is automatically migrated if needed.
 
 ### How do I check my DockMon version?
 
+**Check version:**
 ```bash
-docker exec dockmon cat /app/backend/main.py | grep version
+# Method 1: Check Python version and Alpine release
+docker exec dockmon python -c "import sys; print(f'Python {sys.version}')"
+docker exec dockmon cat /etc/alpine-release
+
+# Method 2: Check Git tag (if installed from source)
+cd dockmon
+git describe --tags
+
+# Method 3: Check Docker image tag
+docker inspect dockmon | grep -A5 Labels
 ```
 
-Or check the dashboard footer (coming soon).
+**v2 indicators:**
+- Python 3.13
+- Alpine Linux 3.x
+- Supervisor process manager
+- Go stats service on port 8081
 
 ---
 
@@ -299,9 +390,19 @@ Or check the dashboard footer (coming soon).
 
 ### DockMon won't start after update
 
+**v2-specific checks:**
+
 ```bash
 # View logs
 docker logs dockmon
+
+# Check supervisor status
+docker exec dockmon supervisorctl status
+
+# Check individual service logs
+docker exec dockmon cat /var/log/supervisor/backend-stderr.log
+docker exec dockmon cat /var/log/supervisor/nginx-stderr.log
+docker exec dockmon cat /var/log/supervisor/stats-service-stderr.log
 
 # Try rebuilding without cache
 docker compose down
@@ -309,12 +410,38 @@ docker compose build --no-cache
 docker compose up -d
 ```
 
+### v2 upgrade failed - how do I rollback?
+
+**Rollback to v1:**
+
+```bash
+# Stop v2
+docker compose down
+
+# Checkout v1 tag
+git fetch --tags
+git checkout v1.1.3
+
+# Restore v1 database backup
+docker cp ./backups/dockmon-pre-v2.db dockmon:/app/data/dockmon.db
+
+# Rebuild and start
+docker compose build --no-cache
+docker compose up -d
+```
+
+**Note:** This requires a pre-upgrade backup. Always backup before upgrading!
+
 ### Containers not showing up
 
 1. Verify host is "online"
 2. Check host connection (Test Connection button)
 3. Verify Docker is running on remote host
 4. Check TLS certificates are correct
+
+**v2-specific:**
+5. If upgraded from v1, regenerate mTLS certificates (OpenSSL 3.x requires SANs)
+6. Check Go stats service is running: `docker exec dockmon supervisorctl status stats-service`
 
 See [Troubleshooting](Troubleshooting#container-management).
 
@@ -324,6 +451,10 @@ See [Troubleshooting](Troubleshooting#container-management).
 2. Verify alert rule is enabled
 3. Check cooldown period
 4. Check blackout window
+
+**v2-specific:**
+5. If upgraded from v1, recreate alert rules (v2 uses new alert system)
+6. Verify notification webhook URLs are still valid
 
 See [Troubleshooting](Troubleshooting#notification-problems).
 

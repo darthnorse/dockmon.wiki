@@ -1,6 +1,8 @@
 # Quick Start
 
-Get DockMon running in under 5 minutes!
+Get DockMon v2 running in under 5 minutes!
+
+> **Note:** This guide is for DockMon v2 with the modern React interface. If you're upgrading from v1, see the [Migration Guide](Migration-Guide).
 
 ## 1. Choose Your Platform
 
@@ -57,15 +59,19 @@ Want to monitor Docker on other servers? See:
 ### Set Up Alerts (Optional)
 
 Get notified when containers go down:
-1. [Configure Notification Channels](Notifications) - Discord, Slack, Telegram, Pushover
+1. [Configure Notification Channels](Notifications) - Discord, Slack, Telegram, Pushover, Gotify, SMTP
 2. [Create Alert Rules](Alert-Rules) - Define which containers to monitor
 
 ### Explore the Dashboard
 
-- **Container Cards** - See all containers across all hosts
-- **Start/Stop/Restart** - Manage containers with one click
+DockMon v2 features a modern React-based interface with customizable widgets:
+
+- **Dashboard Widgets** - Drag-and-drop customizable dashboard with widgets for hosts, containers, events, alerts, and updates
+- **Real-Time Statistics** - Live CPU, memory, network metrics with sparkline graphs
+- **Container Management** - View containers grouped by host or tags with bulk operations
+- **Start/Stop/Restart** - Manage individual containers or multiple containers at once
 - **Auto-Restart Toggle** - Enable automatic restart for critical containers
-- **Real-Time Updates** - No refresh needed, updates happen automatically
+- **Real-Time Updates** - WebSocket-powered live updates, no refresh needed
 
 ## Verifying Installation
 
@@ -117,7 +123,10 @@ See the [Troubleshooting](Troubleshooting) page for detailed solutions.
 
 ## Next Steps
 
-- [First Time Setup](First-Time-Setup) - Complete initial configuration
-- [Dashboard Overview](Dashboard) - Learn about the dashboard features
+- [First Time Setup](First-Time-Setup) - Complete initial configuration and explore v2 features
+- [Dashboard Overview](Dashboard) - Learn about customizable widgets and views
 - [Managing Hosts](Managing-Hosts) - Add remote Docker hosts
-- [Configuration](Configuration) - Configure alerts and notifications
+- [Container Tags](Container-Tags) - Organize containers with tags
+- [Event Viewer](Event-Viewer) - Explore the comprehensive event log
+- [Container Logs](Container-Logs) - View real-time logs from multiple containers
+- [Configuration](Configuration) - Configure alerts, notifications, and automatic updates

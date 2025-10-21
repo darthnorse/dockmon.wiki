@@ -1,6 +1,8 @@
 # First Time Setup
 
-Complete initial configuration after installing DockMon.
+Complete initial configuration after installing DockMon v2.
+
+> **Note:** This guide covers the DockMon v2 interface with React, customizable widgets, and new features like container tags, bulk operations, and automatic updates.
 
 ## 1. Initial Login
 
@@ -75,32 +77,42 @@ This is rare, but if local Docker didn't auto-configure:
 
 ## 4. Explore the Dashboard
 
-Take a tour of the main interface:
+Take a tour of the modern v2 interface:
 
 ### Top Bar
 - **DockMon** logo (click to return to dashboard)
+- **Navigation menu** - Quick access to all pages
 - **User menu** (top-right) - Account settings, logout
-- **Mobile menu** (hamburger icon on mobile)
 
-### Sidebar Navigation
-- **Dashboard** - Main container view
-- **Host Management** - Manage Docker hosts
-- **Alert Rules** - Configure alerts
-- **Notifications** - Set up notification channels
-- **Settings** - Global settings
+### Main Navigation Pages
+- **Dashboard** - Customizable widget-based overview with real-time stats
+- **Hosts** - Manage Docker hosts with detailed metrics and connection status
+- **Containers** - Table view of all containers with bulk operations and filtering
+- **Events** - Complete event log viewer with filtering and search
+- **Logs** - Real-time container logs viewer (multiple containers simultaneously)
+- **Alert Rules** - Configure alert rules and triggers
+- **Settings** - Global settings, notifications, blackout windows
 
-### Container Cards
-Each container shows:
-- **Status** - Running, stopped, exited
-- **Host** - Which Docker host it's on
-- **Actions** - Start, stop, restart buttons
-- **Auto-restart toggle** - Enable automatic restart
-- **View logs** - Container logs
+### Dashboard Widgets (Drag & Drop)
+The v2 dashboard features customizable widgets:
+- **Host Stats** - Overview of all Docker hosts with CPU/memory metrics
+- **Container Stats** - Running, stopped, and total container counts
+- **Updates** - Containers with available image updates
+- **Recent Events** - Latest container events
+- **Active Alerts** - Current triggered alerts
 
-### Widget System
-- **Drag & Drop** - Rearrange widgets
-- **Resize** - Drag corners to resize
-- **Lock/Unlock** - Toggle edit mode (lock icon)
+**Widget Features:**
+- **Drag & Drop** - Rearrange widgets by dragging the top area
+- **Resize** - Drag corners to resize widgets
+- **Reset Layout** - Click "Reset Layout" button to restore defaults
+- **Persistent** - Layout saved automatically and synced across devices
+
+### Container Management
+- **Grouped Views** - Group containers by host or tags
+- **Bulk Operations** - Start, stop, or restart multiple containers at once
+- **Tag System** - Auto-derived tags from Docker labels plus custom tags
+- **Real-Time Stats** - CPU, memory, network I/O with sparkline graphs
+- **Details View** - Click any container for detailed info, logs, and events
 
 ## 5. Configure Remote Hosts (Optional)
 
@@ -141,13 +153,17 @@ For detailed setup instructions, see [Notifications](Notifications).
 
 ### Step 2: Create Alert Rule
 
+DockMon v2 features an advanced alert rule engine with multiple trigger types:
+
 1. Go to **Alert Rules** page
 2. Click **"Create Alert Rule"**
 3. Configure:
    - **Name:** Descriptive name (e.g., "Critical Containers Down")
-   - **Containers:** Select which containers to monitor
-   - **Trigger Events:** When to alert (e.g., container_die, container_stop)
-   - **Trigger States:** Alert on states (e.g., exited, dead)
+   - **Trigger Type:** Choose from:
+     - **Event-based** - Trigger on container events (die, stop, start, etc.)
+     - **State-based** - Trigger when container enters specific state (exited, dead, etc.)
+     - **Metric-based** - Trigger on CPU/memory thresholds
+   - **Containers:** Select which containers to monitor (by name pattern or tags)
    - **Notification Channels:** Select your notification channel(s)
    - **Cooldown:** Prevent alert spam (e.g., 15 minutes)
 4. Enable and save
@@ -156,13 +172,14 @@ For detailed instructions, see [Alert Rules](Alert-Rules).
 
 ## 7. Configure Auto-Restart (Optional)
 
-Automatically restart containers that crash.
+Automatically restart containers that crash or stop unexpectedly.
 
 ### Enable for a Container
 
-1. Find the container card on the dashboard
-2. Click the **Auto-Restart toggle**
-3. Container will automatically restart if it stops
+In the v2 interface, you can enable auto-restart from multiple places:
+1. **Dashboard view** - Toggle auto-restart on host cards
+2. **Containers page** - Use the container table actions
+3. **Container details** - Toggle in the detailed container view
 
 ### Configure Retry Settings
 
@@ -176,13 +193,28 @@ For more details, see [Auto-Restart](Auto-Restart).
 
 ## 8. Customize Global Settings
 
+The v2 Settings page is organized into sections:
+
 1. Go to **Settings** page
-2. Configure:
-   - **Polling Interval:** How often to check container status (default: 10s)
-   - **Connection Timeout:** Docker API timeout (default: 10s)
-   - **Auto-Restart:** Default retry settings
-   - **Event Retention:** How long to keep event logs (default: 30 days)
-3. Save changes
+2. Configure settings across different sections:
+   - **System Settings:**
+     - Polling Interval - How often to check container status
+     - Connection Timeout - Docker API timeout
+     - Event Retention - How long to keep event logs
+   - **Auto-Restart Settings:**
+     - Max Retries - Default retry attempts
+     - Retry Delay - Seconds between restart attempts
+   - **Container Updates:**
+     - Enable/disable automatic update checks
+     - Update check schedule
+     - Auto-update containers (with optional tag patterns)
+   - **Notification Channels:**
+     - Configure Discord, Slack, Telegram, Pushover, Gotify, SMTP
+   - **Blackout Windows:**
+     - Schedule maintenance periods to suppress alerts
+   - **Alert Templates:**
+     - Customize notification message templates
+3. Save changes in each section
 
 ## 9. Security Recommendations
 
@@ -201,26 +233,31 @@ For more details, see [Auto-Restart](Auto-Restart).
 
 See [Security Guide](Security-Guide) for detailed recommendations.
 
-### Enable Audit Logging
-DockMon automatically logs:
-- Login attempts
-- Failed authentications
-- Privileged actions (adding/removing hosts)
-- Configuration changes
+### Event Logging
+DockMon v2 automatically logs all events:
+- Container lifecycle events (start, stop, die, restart)
+- Container state changes
+- Host connection events
+- User actions and configuration changes
 
-View audit logs in **Settings → Security Audit**
+View the complete event log in the **Events** page with:
+- Real-time updates via WebSocket
+- Advanced filtering by host, container, event type, and time range
+- Full-text search
+- Export capabilities
 
 ## 10. Optional Features
 
 ### Blackout Windows (Quiet Hours)
 Suppress alerts during maintenance windows.
 
-1. Go to **Notifications** page
-2. Click **"Quiet Hours"** tab
+1. Go to **Settings** page
+2. Scroll to **Blackout Windows** section
 3. Add blackout window:
    - **Name:** e.g., "Nightly Maintenance"
    - **Time:** Start and end times
    - **Days:** Which days of the week
+   - **Enabled:** Toggle to activate
 4. Save
 
 See [Blackout Windows](Blackout-Windows) for details.
@@ -228,8 +265,8 @@ See [Blackout Windows](Blackout-Windows) for details.
 ### Custom Alert Templates
 Customize notification messages.
 
-1. Go to **Notifications** page
-2. Click **"Message Template"** tab
+1. Go to **Settings** page
+2. Scroll to **Alert Templates** section
 3. Edit template using variables:
    - `{CONTAINER_NAME}` - Container name
    - `{HOST_NAME}` - Host name
@@ -238,6 +275,29 @@ Customize notification messages.
 4. Save template
 
 See [Notifications](Notifications) for all available variables.
+
+### Container Tags
+Organize containers with tags (v2 feature):
+
+- **Auto-derived tags** - DockMon automatically creates tags from Docker labels
+- **Custom tags** - Add your own tags to containers
+- **Group by tags** - View containers grouped by tags on the Hosts page
+- **Tag-based alerts** - Create alert rules targeting specific tags
+
+Manage tags in the container details view or use bulk tag operations on the Containers page.
+
+### Automatic Updates
+Keep containers up-to-date automatically:
+
+1. Go to **Settings** page → **Container Updates** section
+2. Configure:
+   - **Enable update checks** - Check for new image versions
+   - **Update schedule** - When to check (daily, weekly, etc.)
+   - **Auto-update** - Automatically update containers
+   - **Tag filters** - Only update containers with specific tags
+3. View available updates in the **Updates** widget on the dashboard
+
+See [Container Updates](Container-Updates) for details.
 
 ## Troubleshooting Setup
 
@@ -262,8 +322,11 @@ For more help, see [Troubleshooting](Troubleshooting).
 
 ## Next Steps
 
-Now that setup is complete:
-- [Dashboard Overview](Dashboard) - Learn about all dashboard features
+Now that setup is complete, explore the v2 features:
+- [Dashboard Overview](Dashboard) - Learn about widget customization and views
 - [Managing Hosts](Managing-Hosts) - Add remote Docker hosts
-- [Container Operations](Container-Operations) - Manage containers
+- [Container Operations](Container-Operations) - Manage containers and bulk operations
+- [Container Tags](Container-Tags) - Organize with tags
+- [Event Viewer](Event-Viewer) - Explore the event log
+- [Container Logs](Container-Logs) - View real-time logs
 - [Configuration](Configuration) - Advanced configuration options

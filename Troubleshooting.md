@@ -5,6 +5,7 @@ Common issues and their solutions.
 ## Table of Contents
 
 - [Installation Issues](#installation-issues)
+- [v2-Specific Issues](#v2-specific-issues)
 - [Connection Problems](#connection-problems)
 - [Authentication Issues](#authentication-issues)
 - [Container Management](#container-management)
@@ -99,6 +100,162 @@ Error starting container: port 8001: bind: address already in use
    ports:
      - "8002:443"  # Use different port
    ```
+
+---
+
+## v2-Specific Issues
+
+### Database Migration Failed After Upgrading from v1
+
+**Symptoms:**
+```
+Error: Could not upgrade database schema
+Migration from v1.1.3 to v2.0.0 failed
+```
+
+**Solutions:**
+
+1. **Check migration logs:**
+   ```bash
+   docker logs dockmon | grep -i migration
+   docker logs dockmon | grep -i alembic
+   ```
+
+2. **Verify database backup exists:**
+   ```bash
+   docker exec dockmon ls -la /app/data/backups/
+   # Look for pre-v2-upgrade backup
+   ```
+
+3. **Restore from backup and retry:**
+   ```bash
+   docker compose down
+   docker exec dockmon cp /app/data/backups/dockmon-pre-v2.db /app/data/dockmon.db
+   docker compose up -d
+   ```
+
+4. **Manual migration (last resort):**
+   ```bash
+   docker exec dockmon python -m alembic upgrade head
+   ```
+
+### OpenSSL 3.x Certificate Validation Errors
+
+**Symptoms:**
+```
+SSL: CERTIFICATE_VERIFY_FAILED (after upgrading to v2)
+SSL certificate problem: unable to get local issuer certificate
+```
+
+**Cause:** DockMon v2 uses Alpine with OpenSSL 3.x, which has stricter certificate validation than v1.
+
+**Solutions:**
+
+1. **Regenerate certificates with proper SANs:**
+   ```bash
+   # On remote host
+   ./setup-docker-mtls.sh --host myserver.local --ip 192.168.1.100
+   ```
+
+2. **Verify certificate has SANs:**
+   ```bash
+   openssl x509 -in server-cert.pem -noout -text | grep -A1 "Subject Alternative Name"
+   # Should show: DNS:myserver.local, IP:192.168.1.100
+   ```
+
+3. **Update host certificates in DockMon:**
+   - Go to Host Management
+   - Edit affected host
+   - Paste new CA, cert, and key
+   - Test Connection
+
+### Supervisor Process Issues
+
+**Symptoms:**
+```
+supervisor: couldn't exec nginx
+supervisor: process 'backend' failed to start
+```
+
+**Solutions:**
+
+1. **Check supervisor status:**
+   ```bash
+   docker exec dockmon supervisorctl status
+   ```
+
+2. **Restart individual services:**
+   ```bash
+   docker exec dockmon supervisorctl restart backend
+   docker exec dockmon supervisorctl restart nginx
+   docker exec dockmon supervisorctl restart stats-service
+   ```
+
+3. **Check supervisor logs:**
+   ```bash
+   docker exec dockmon cat /var/log/supervisor/supervisord.log
+   docker exec dockmon cat /var/log/supervisor/backend-stderr.log
+   docker exec dockmon cat /var/log/supervisor/nginx-stderr.log
+   ```
+
+4. **Full restart:**
+   ```bash
+   docker compose restart
+   ```
+
+### Go Stats Service Not Running
+
+**Symptoms:**
+```
+Container stats not updating
+Health check failing on port 8081
+```
+
+**Solutions:**
+
+1. **Check stats service status:**
+   ```bash
+   docker exec dockmon supervisorctl status stats-service
+   ```
+
+2. **Check stats service health:**
+   ```bash
+   docker exec dockmon curl -f http://localhost:8081/health
+   ```
+
+3. **View stats service logs:**
+   ```bash
+   docker logs dockmon | grep -i "stats-service"
+   docker exec dockmon cat /var/log/supervisor/stats-service-stderr.log
+   ```
+
+4. **Restart stats service:**
+   ```bash
+   docker exec dockmon supervisorctl restart stats-service
+   ```
+
+### Alert Rules Not Working After v1→v2 Upgrade
+
+**Symptoms:**
+- Old alert rules don't fire
+- Alert rules page shows empty
+
+**Cause:** Alert system was completely rewritten in v2 with breaking changes.
+
+**Solutions:**
+
+1. **Recreate alert rules manually:**
+   - Go to Alert Rules page
+   - Click "Add Alert Rule"
+   - Configure new rules with v2 system
+
+2. **Export v1 alert data (if downgrading):**
+   ```bash
+   # Not directly supported - v2 schema is incompatible
+   # Contact support if you need assistance migrating complex rules
+   ```
+
+**Note:** This is documented in the v2 migration guide. Old alert rules cannot be automatically migrated due to architectural changes.
 
 ---
 
@@ -539,15 +696,20 @@ Error: docker.sock: no such file
 ### Enable Debug Logging
 
 ```bash
-# Edit docker-compose.yml
+# Edit docker-compose.yml or docker-compose.override.yml
 environment:
   - LOG_LEVEL=DEBUG
 
 # Restart
 docker compose restart
 
-# View logs
+# View logs (all services)
 docker logs -f dockmon
+
+# View specific service logs (v2)
+docker exec dockmon cat /var/log/supervisor/backend-stderr.log
+docker exec dockmon cat /var/log/supervisor/nginx-stderr.log
+docker exec dockmon cat /var/log/supervisor/stats-service-stderr.log
 ```
 
 ### Collect Diagnostic Information
@@ -558,15 +720,26 @@ docker --version
 docker compose version
 uname -a
 
+# DockMon version
+docker exec dockmon python -c "import sys; print(f'Python {sys.version}')"
+docker exec dockmon cat /etc/alpine-release
+
 # DockMon info
 docker ps | grep dockmon
 docker logs dockmon --tail 100
 
+# Supervisor status (v2)
+docker exec dockmon supervisorctl status
+
 # Network info
-ss -tlnp | grep -E '8001|8080'
+ss -tlnp | grep -E '8001|8080|8081'
 
 # Resource usage
 docker stats dockmon --no-stream
+
+# Service-specific logs (v2)
+docker exec dockmon cat /var/log/supervisor/supervisord.log
+docker exec dockmon cat /var/log/supervisor/backend-stderr.log
 ```
 
 ### Report an Issue

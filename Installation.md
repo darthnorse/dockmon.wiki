@@ -1,6 +1,8 @@
 # Installation Guide
 
-DockMon can be installed on any system that supports Docker. Choose your installation method below.
+DockMon v2 can be installed on any system that supports Docker. Choose your installation method below.
+
+> **Note:** DockMon v2 features a complete rewrite with React, TypeScript, and Alpine Linux. If you're upgrading from v1, see the [Migration Guide](Migration-Guide) for important information about breaking changes.
 
 ## Table of Contents
 
@@ -265,10 +267,10 @@ Open `https://[qnap-ip]:8001`
 
 ## Proxmox LXC (Coming Soon)
 
-Automated LXC container installation script is coming in v1.1!
+Automated LXC container installation script is coming in a future release!
 
 For now, you can install DockMon in a Proxmox LXC container by:
-1. Creating an Ubuntu 22.04 LXC container
+1. Creating an Ubuntu 22.04 or Alpine Linux LXC container
 2. Installing Docker inside the LXC
 3. Following the [Docker Compose](#docker-compose-recommended) instructions
 

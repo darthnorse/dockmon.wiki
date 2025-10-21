@@ -1,8 +1,10 @@
 # Welcome to DockMon
 
-![DockMon](https://img.shields.io/badge/DockMon-v1.0.0-blue.svg)
+![DockMon](https://img.shields.io/badge/DockMon-v2.0-blue.svg)
 
 DockMon is a comprehensive Docker container monitoring and management platform with real-time monitoring, intelligent auto-restart, multi-channel alerting, and complete event logging.
+
+> **Upgrading from v1?** See the [Migration Guide](Migration-Guide) for step-by-step instructions on upgrading to v2.0.
 
 ## Quick Links
 
@@ -10,13 +12,18 @@ DockMon is a comprehensive Docker container monitoring and management platform w
 - **[Installation](Installation)** - Detailed installation guides for all platforms
 - **[User Guide](Dashboard)** - Learn how to use DockMon
 - **[Configuration](Configuration)** - Configure alerts, notifications, and settings
+- **[What's New in v2](Whats-New-v2)** - Explore new features and improvements
 
 ## Key Features
 
 - **Multi-Host Monitoring** - Monitor containers across unlimited Docker hosts (local and remote)
-- **Intelligent Auto-Restart** - Per-container auto-restart with configurable retry logic
-- **Advanced Alerting** - Discord, Slack, Telegram, Pushover with customizable templates
-- **Real-Time Dashboard** - Drag-and-drop customizable widgets with WebSocket updates
+- **Customizable Dashboard** - Drag-and-drop widgets, personalized layouts, and real-time WebSocket updates
+- **Container Tagging** - Organize and filter containers with custom tags
+- **Bulk Operations** - Perform actions on multiple containers simultaneously
+- **Intelligent Auto-Restart** - Per-container auto-restart with configurable retry logic and backoff
+- **Automatic Updates** - Auto-update containers when new images are available
+- **Health Checks** - HTTP/HTTPS endpoint monitoring with customizable intervals
+- **Enhanced Alerting** - Metric-based and event-based alerts via Discord, Slack, Telegram, Pushover
 - **Event Logging** - Comprehensive audit trail of all container and system events
 - **Secure** - Session-based authentication, rate limiting, mTLS for remote hosts
 - **Mobile-Friendly** - Responsive design that works on all devices
@@ -31,10 +38,14 @@ Start here if you're new to DockMon:
 
 ### User Guide
 Learn how to use DockMon:
-- [Dashboard Overview](Dashboard) - Understanding the dashboard
+- [Dashboard Overview](Dashboard) - Understanding the dashboard and customization
 - [Managing Hosts](Managing-Hosts) - Add and manage Docker hosts
 - [Container Operations](Container-Operations) - Start, stop, restart containers
+- [Container Tags](Container-Tags) - Organize containers with custom tags
+- [Bulk Operations](Bulk-Operations) - Manage multiple containers at once
 - [Auto-Restart](Auto-Restart) - Configure automatic container restart
+- [Health Checks](Health-Checks) - Monitor container HTTP/HTTPS endpoints
+- [Automatic Updates](Automatic-Updates) - Keep containers up-to-date automatically
 
 ### Configuration
 Configure DockMon for your needs:
@@ -51,6 +62,7 @@ Configure DockMon for your needs:
 ### Development
 - [Development Setup](Development-Setup) - Set up local development environment
 - [Architecture](Architecture) - System architecture overview
+- [Technology Stack](Technology-Stack) - React 18, Go 1.23, Python 3.13, Alpine Linux
 - [Contributing](Contributing) - How to contribute to DockMon
 - [Testing](Testing) - Running tests
 

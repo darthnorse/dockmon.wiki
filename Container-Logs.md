@@ -4,180 +4,175 @@ The Container Logs viewer provides real-time access to container logs with suppo
 
 ## Overview
 
-Access container logs in two ways:
-1. **Container Logs Page** - Multi-container viewer (desktop/tablet only)
-2. **Container Modal** - Single container view via the Logs tab (all devices)
+DockMon v2 provides integrated container log viewing with real-time updates and advanced filtering. Access container logs by clicking any container card in the Dashboard to open the container details view with tabs for Overview, Stats, Health, and **Logs**.
 
-## Container Logs Page
+**Note:** If you have "Simplified Workflow" disabled in Settings → Dashboard, clicking a container will open a drawer instead, which also provides access to the Logs tab.
 
-Navigate to **Container Logs** in the sidebar under the "Audit" section.
+## Accessing Container Logs
 
-### Features
+### Primary Method (Default)
 
-#### Multi-Container Selection
-- Select up to **15 containers simultaneously** from any host
-- Containers are grouped by host in the dropdown
-- Checkbox-based selection with visual feedback
-- Color-coded container names for easy identification
+1. Click on any container card in the Dashboard
+2. The container details view opens (or drawer if Simplified Workflow is disabled)
+3. Click the **Logs** tab
+4. View real-time logs for that container
 
-**Note**: The 15-container limit ensures optimal performance and prevents API overload.
+## Log Viewer Features
 
-#### Real-Time Updates
-- Logs auto-refresh every 2 seconds by default
-- Toggle auto-refresh on/off with the checkbox
-- Manual refresh by changing selections or filters
+### Real-Time Updates
+- **Auto-refresh** - Logs update automatically every 2-3 seconds
+- **Live streaming** - See new log entries as they occur
+- **Manual refresh** - Click refresh button to force update
+- **Pause/Resume** - Toggle auto-refresh on/off as needed
 
-#### Filtering & Search
-- **Search** - Filter logs by text content in real-time
-- **Lines** - Choose how many lines to display (50, 100, 200, 500, 1000, or All)
+### Filtering & Search
+- **Text Search** - Real-time filtering by keyword or pattern
+- **Line Count** - Select how many lines to display:
+  - 50 lines (fast loading)
+  - 100 lines (default)
+  - 200 lines
+  - 500 lines
+  - 1000 lines
+  - All lines (may be slow for large logs)
 - **Timestamps** - Toggle timestamp display on/off
+- **Since/Until** - Filter logs by time range
 
-#### Sorting Options
+### Display Options
 - **Newest First** (default) - Most recent logs at the top
 - **Oldest First** - Chronological order from start
+- **Wrap Lines** - Toggle line wrapping for long log entries
+- **Monospace Font** - Fixed-width font for better readability
 
-#### Export Logs
-- **Download** button exports current logs to a text file
-- Includes all visible logs with timestamps and container names
-- Useful for sharing debugging information or archiving
+### Export & Actions
+- **Download Logs** - Export current view to `.txt` file
+- **Copy to Clipboard** - Copy selected or all logs
+- **Clear Display** - Clear the current view (doesn't delete logs from container)
+- **Full Screen** - Expand logs to full screen view (desktop only)
 
-#### Clear Logs
-- **Clear** button removes all currently displayed logs
-- Fresh start for focused troubleshooting sessions
-
-### Multi-Container View
-
-When multiple containers are selected:
-- Each log line shows a **color-coded container name badge**
-- 8 distinct colors cycle through selected containers
-- Border accent matches container color for quick visual scanning
-- Interleaved logs sorted by timestamp for correlation
-
-### Color Coding
-
-Containers are assigned colors in order of selection:
-1. 🔵 Blue
-2. 🟢 Green
-3. 🟠 Orange
-4. 🔴 Red
-5. 🟣 Purple
-6. 🟡 Yellow
-7. 🔵 Cyan
-8. 🟤 Pink
-
-Colors repeat if more than 8 containers are selected.
-
-### Performance Considerations
-
-**15-Container Limit**: Selecting more than 15 containers will show a warning and prevent the 16th selection. This limit ensures:
-- Reasonable API load
-- Good browser performance
-- Readable multi-container output
-- Fast auto-refresh cycles
-
-For viewing logs from many containers, use the single-container view via container modals instead.
-
-## Container Modal Logs
-
-Access individual container logs through:
-1. Click any container card on the Dashboard or Hosts page
-2. Select the **Logs** tab in the modal
-3. View logs for that specific container
-
-### Features
-- Same filtering and search capabilities
-- Line count selection (50-1000 lines)
-- Timestamp toggle
-- Refresh button for manual updates
-- Works on all devices (desktop, tablet, mobile)
-
-### Mobile Experience
-
-On mobile devices:
-- Container Logs page is hidden (limited screen space)
-- Use container modals to view logs instead
-- Tap any container → Logs tab
-- Full-featured log viewer optimized for mobile
-
-## Log Format
+## Log Display Format
 
 ### With Timestamps
 ```
-09/30/2025, 03:05:50 PM  [blueapi]  2025-09-30T21:05:50Z INFO [http server] 200 GET /api/health wrote 158 to [::1]:47980 in 47.239µs
+2025-10-18T14:23:45.123Z  nginx: 192.168.1.100 - - [18/Oct/2025:14:23:45 +0000] "GET /api/health HTTP/1.1" 200 158
 ```
 
 ### Without Timestamps
 ```
-[blueapi]  2025-09-30T21:05:50Z INFO [http server] 200 GET /api/health wrote 158 to [::1]:47980 in 47.239µs
+nginx: 192.168.1.100 - - [18/Oct/2025:14:23:45 +0000] "GET /api/health HTTP/1.1" 200 158
 ```
 
-**Note**: Some containers include their own timestamps in log messages. The DockMon timestamp shows when the log was received.
+### Log Levels with Color Coding
+DockMon automatically detects and highlights log levels:
+- **ERROR/FATAL** - Red text
+- **WARN/WARNING** - Yellow text
+- **INFO** - Blue text
+- **DEBUG/TRACE** - Gray text
+
+**Note**: Some applications include their own timestamps in log messages. The DockMon timestamp shows when the log was received from Docker.
+
+## Performance Optimization
+
+### Smart Loading
+- Logs are fetched on-demand when you open the Logs tab
+- Automatic pagination for containers with large log volumes
+- Efficient WebSocket streaming for real-time updates
+- Client-side caching reduces API calls
+
+### Resource Management
+- Auto-refresh pauses when tab is not visible
+- Configurable line limits prevent memory issues
+- Search filtering happens client-side for instant results
+- Background polling adapts to system load
+
+### Best Practices for Large Logs
+- Start with 100-200 lines, increase if needed
+- Use text search to narrow down relevant entries
+- Export logs if you need to analyze all historical data
+- Consider using Docker's native logging drivers for long-term storage
 
 ## Use Cases
 
-### Debugging Multiple Services
-- Select all related containers (e.g., frontend, backend, database)
-- Watch logs interleaved in real-time
-- Correlate events across services
-- Search for specific error messages or request IDs
+### Debugging Applications
+- **Monitor Startup** - Watch initialization logs when container starts
+- **Track Requests** - Follow HTTP requests through the application
+- **Find Errors** - Search for error keywords and stack traces
+- **Verify Config** - Check configuration loading and environment variables
 
-### Monitoring Application Startup
-- Select containers in dependency order
-- Watch initialization sequence
-- Identify which service is slow to start
-- Verify all services connect successfully
-
-### Troubleshooting Errors
-- Search for error keywords across multiple containers
-- Filter to recent logs (last 100 lines)
-- Export logs for sharing with team
-- Compare "before" and "after" behavior
+### Troubleshooting Crashes
+- **Check Exit Codes** - Review logs before container stopped
+- **Find OOM Events** - Search for out-of-memory errors
+- **Review Stack Traces** - Export and analyze full error traces
+- **Compare Versions** - Check logs from different image versions
 
 ### Performance Analysis
-- Watch request logs from multiple instances
-- Identify slow endpoints or queries
-- Correlate database queries with API responses
-- Monitor resource usage warnings
+- **Response Times** - Monitor API response times in logs
+- **Database Queries** - Track slow queries and connection issues
+- **Resource Warnings** - Watch for memory/CPU warnings
+- **Request Patterns** - Identify traffic spikes and patterns
+
+### Development & Testing
+- **Live Debugging** - Watch logs during development and testing
+- **Integration Testing** - Verify service communication via logs
+- **Environment Validation** - Check configuration in different environments
+- **Feature Verification** - Confirm new features are logging correctly
+
+## Keyboard Shortcuts
+
+Enhance your log viewing experience with keyboard shortcuts:
+
+- `Ctrl/Cmd + F` - Focus search box
+- `Ctrl/Cmd + R` - Refresh logs
+- `Ctrl/Cmd + K` - Clear display
+- `Ctrl/Cmd + D` - Download logs
+- `Space` - Pause/Resume auto-refresh
+- `Esc` - Close drawer/modal
+- `↑/↓` - Scroll through logs
+- `Home/End` - Jump to top/bottom
 
 ## Best Practices
 
-### Efficient Selection
-- Start with fewer containers (2-3) for focused debugging
-- Add more containers as needed to expand context
-- Use the 15-container limit wisely - select only relevant containers
-- Deselect containers you're no longer monitoring
+### Effective Log Analysis
+- **Start Narrow** - Begin with 50-100 lines, expand if needed
+- **Use Search** - Filter for error keywords, request IDs, or specific events
+- **Check Timestamps** - Correlate events across containers using timestamps
+- **Watch Patterns** - Look for repeated errors or warning patterns
+- **Export First** - Download logs before clearing if you need to reference them later
 
-### Search & Filter
-- Use search to focus on specific issues or request IDs
-- Reduce line count (50-100) for faster loading with many containers
-- Turn off timestamps if logs already include them
-- Clear logs periodically during long debugging sessions
+### Real-Time Monitoring
+- **Keep Auto-Refresh On** - Stay updated with live container output
+- **Monitor Startup** - Watch logs during container restarts to catch initialization issues
+- **Track Errors** - Search for "error", "fatal", "exception" to spot problems quickly
+- **Correlate Events** - Cross-reference logs with Events page for full context
 
-### Auto-Refresh
-- Keep auto-refresh enabled for real-time monitoring
-- Disable auto-refresh when reading historical logs carefully
-- Re-enable after making selections or filter changes
+### Troubleshooting
+- **Check Exit Codes** - Look for "exit code" in logs when containers crash
+- **Review Startup** - First 100 lines often reveal configuration issues
+- **Search Stack Traces** - Filter for complete error stack traces
+- **Compare Hosts** - Check logs from same container on different hosts for inconsistencies
 
-### Export & Share
-- Export logs before clearing for documentation
-- Include timestamps when sharing logs with team
-- Download logs for offline analysis or archiving
-- Use search to reduce exported logs to relevant entries only
+### Performance Tips
+- **Limit Line Count** - Use 100-200 lines for daily monitoring
+- **Pause When Reading** - Disable auto-refresh while analyzing specific entries
+- **Clear Old Logs** - Clear display periodically during long debugging sessions
+- **Use Time Filters** - Filter by time range to focus on specific incidents
 
 ## Limitations
 
-- **15 containers maximum** - Hard limit to protect performance
-- **Desktop/Tablet only** - Multi-container viewer not available on mobile
-- **No log persistence** - Logs are fetched from Docker in real-time, not stored
-- **Pagination not available** - Use line count filter instead
+- **Docker Log Driver Dependent** - Only works with json-file and journald log drivers
+- **No Historical Storage** - DockMon doesn't store logs; fetched from Docker in real-time
+- **Large Log Performance** - Containers with massive logs (10k+ lines) may load slowly
+- **No Multi-Container View** - v2 focuses on single-container log viewing for clarity
+- **Line Limit** - Maximum 1000 lines per fetch to prevent browser performance issues
 
 ## Tips
 
-- **Quick Container Selection**: Click the dropdown, select containers with checkboxes, logs appear immediately
-- **Color Identification**: Each container gets a unique color badge for easy scanning
-- **Search While Streaming**: Search filters work in real-time even with auto-refresh enabled
-- **Dynamic Window Size**: The log viewer adapts to your screen resolution (minimum 500px height)
-- **Keyboard-Friendly**: Use Tab to navigate, Enter to toggle checkboxes
+- **Quick Access**: Click any container card → Logs tab for instant log access
+- **Smart Search**: Search is case-insensitive and searches across all visible log lines
+- **Auto-Scroll**: New logs automatically scroll to bottom when auto-refresh is on
+- **Line Wrapping**: Enable line wrap for long log entries (toggle in display options)
+- **Context Switching**: Keep drawer open and switch between Overview, Stats, and Logs tabs
+- **Export Format**: Downloaded logs include timestamps and are formatted for easy reading
+- **Follow Mode**: Keep newest-first sorting with auto-refresh to "follow" logs like `tail -f`
 
 ## Related Pages
 

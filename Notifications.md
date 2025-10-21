@@ -4,6 +4,8 @@ Configure multi-channel notifications to get alerts when containers go down or e
 
 ## Supported Services
 
+DockMon v2 supports the following notification channels:
+
 - **Discord** - Discord webhooks
 - **Slack** - Slack incoming webhooks
 - **Telegram** - Telegram bot API
@@ -11,23 +13,26 @@ Configure multi-channel notifications to get alerts when containers go down or e
 - **Gotify** - Self-hosted notification server
 - **SMTP** - Email notifications via SMTP
 
+All channels support rich message formatting with container details, host information, alert context, and timestamps.
+
 ## Adding a Notification Channel
 
 ### Step 1: Create Channel in DockMon
 
-1. Go to **Notifications** page
-2. Click **"Add Channel"** button
-3. Fill in details:
+1. Navigate to **Settings** in the sidebar
+2. Scroll down to the **Notification Channels** section
+3. Click **"Add Channel"** button
+4. Fill in details:
    - **Name:** Descriptive name (e.g., "Production Alerts Discord")
-   - **Type:** Select service (Discord, Slack, Telegram, Pushover, Gotify, SMTP)
+   - **Type:** Select service (Telegram, Discord, Slack, Pushover, Gotify, Email/SMTP)
    - **Configuration:** Enter service-specific details (see below)
-   - **Enabled:** Check to activate
-4. Click **"Test"** to verify configuration
-5. Click **"Save"**
+   - **Enabled:** Check to activate (enabled by default)
+5. Click **"Test"** to verify configuration (optional but recommended)
+6. Click **"Save"**
 
 ### Step 2: Link to Alert Rule
 
-Notification channels are used by Alert Rules. See [Alert Rules](Alert-Rules) for how to link channels to alerts.
+Notification channels must be linked to Alert Rules to receive notifications. When creating or editing an alert rule, select which notification channels should receive alerts. See [Alert Rules](Alert-Rules) for detailed instructions.
 
 ---
 
@@ -50,13 +55,13 @@ Discord webhooks are the easiest way to get alerts in Discord channels.
 
 ### Add to DockMon
 
-1. In DockMon, go to **Notifications** page
+1. In DockMon, navigate to **Settings** → **Notification Channels**
 2. Click **"Add Channel"**
 3. Enter:
    - **Name:** `Production Discord` (or your preference)
    - **Type:** `Discord`
    - **Webhook URL:** Paste the URL you copied
-   - **Enabled:** Checked
+   - **Enabled:** Checked (default)
 4. Click **"Test"** - you should see a test message in Discord
 5. Click **"Save"**
 
@@ -104,13 +109,13 @@ Slack incoming webhooks allow DockMon to post messages to Slack channels.
 
 ### Add to DockMon
 
-1. In DockMon, go to **Notifications** page
+1. In DockMon, navigate to **Settings** → **Notification Channels**
 2. Click **"Add Channel"**
 3. Enter:
    - **Name:** `Slack Alerts` (or your preference)
    - **Type:** `Slack`
    - **Webhook URL:** Paste the URL you copied
-   - **Enabled:** Checked
+   - **Enabled:** Checked (default)
 4. Click **"Test"** - you should see a test message in Slack
 5. Click **"Save"**
 
@@ -157,14 +162,14 @@ Telegram requires a bot token and chat ID.
 
 ### Add to DockMon
 
-1. In DockMon, go to **Notifications** page
+1. In DockMon, navigate to **Settings** → **Notification Channels**
 2. Click **"Add Channel"**
 3. Enter:
    - **Name:** `Telegram Alerts`
    - **Type:** `Telegram`
    - **Bot Token:** Paste bot token from BotFather
    - **Chat ID:** Paste your user ID or group chat ID
-   - **Enabled:** Checked
+   - **Enabled:** Checked (default)
 4. Click **"Test"** - you should receive a test message in Telegram
 5. Click **"Save"**
 
@@ -213,14 +218,14 @@ Pushover provides reliable push notifications to iOS, Android, and desktop.
 
 ### Add to DockMon
 
-1. In DockMon, go to **Notifications** page
+1. In DockMon, navigate to **Settings** → **Notification Channels**
 2. Click **"Add Channel"**
 3. Enter:
    - **Name:** `Pushover Alerts`
    - **Type:** `Pushover`
    - **App Token:** Paste application API token
    - **User Key:** Paste your user key
-   - **Enabled:** Checked
+   - **Enabled:** Checked (default)
 4. Click **"Test"** - you should receive a push notification
 5. Click **"Save"**
 
@@ -289,14 +294,14 @@ Default credentials: `admin` / `admin` (change immediately!)
 
 ### Add to DockMon
 
-1. In DockMon, go to **Notifications** page
+1. In DockMon, navigate to **Settings** → **Notification Channels**
 2. Click **"Add Channel"**
 3. Enter:
    - **Name:** `Gotify Alerts`
    - **Type:** `Gotify`
    - **Server URL:** Your Gotify server URL (e.g., `http://192.168.1.100:8080`)
    - **App Token:** Paste the token you copied
-   - **Enabled:** Checked
+   - **Enabled:** Checked (default)
 4. Click **"Test"** - you should see a notification in Gotify
 5. Click **"Save"**
 
@@ -354,11 +359,11 @@ Gmail requires an **App Password** (not your regular password).
 
 ### Add to DockMon
 
-1. In DockMon, go to **Notifications** page
+1. In DockMon, navigate to **Settings** → **Notification Channels**
 2. Click **"Add Channel"**
 3. Enter:
    - **Name:** `Email Alerts`
-   - **Type:** `SMTP`
+   - **Type:** `Email (SMTP)`
    - **SMTP Server:** `smtp.gmail.com` (or your SMTP server)
    - **SMTP Port:** `587` (STARTTLS) or `465` (SSL/TLS)
    - **Username:** Your email address
@@ -366,7 +371,7 @@ Gmail requires an **App Password** (not your regular password).
    - **From Email:** Your email address
    - **To Email:** Destination email address (can be the same)
    - **Use TLS/STARTTLS:** Checked (for ports 587/465)
-   - **Enabled:** Checked
+   - **Enabled:** Checked (default)
 4. Click **"Test"** - you should receive a test email
 5. Click **"Save"**
 
@@ -450,38 +455,122 @@ Or rebuild DockMon with the dependency included.
 
 ## Custom Alert Templates
 
-Customize the message format for all notification channels.
+DockMon v2 provides powerful template customization for alert notifications with multiple template levels and extensive variable substitution.
+
+### Template Priority
+
+Templates are selected in the following priority order:
+
+1. **Custom Rule Template** - Template defined on individual alert rules (highest priority)
+2. **Category Template** - Alert category-specific templates (metric, state change, health, update)
+3. **Global Default Template** - System-wide default template
+4. **Built-in Fallback** - Hard-coded templates by alert kind (lowest priority)
 
 ### Available Variables
 
+All templates support these variables with automatic substitution:
+
 | Variable | Description | Example |
 |----------|-------------|---------|
+| **Container/Host Info** | | |
 | `{CONTAINER_NAME}` | Container name | `nginx-proxy` |
 | `{CONTAINER_ID}` | Short container ID (12 chars) | `a1b2c3d4e5f6` |
 | `{HOST_NAME}` | Docker host name | `Production Server` |
-| `{HOST_ID}` | Host identifier | `host_123` |
-| `{OLD_STATE}` | Previous container state | `running` |
-| `{NEW_STATE}` | Current container state | `exited` |
+| `{HOST_ID}` | Host identifier | `7be442c9-24bc-4047-b33a-41bbf51ea2f9` |
 | `{IMAGE}` | Docker image name | `nginx:latest` |
-| `{TIMESTAMP}` | Full timestamp | `2025-09-29 14:23:45` |
-| `{TIME}` | Time only | `14:23:45` |
-| `{DATE}` | Date only | `2025-09-29` |
+| **Alert Context** | | |
+| `{SEVERITY}` | Alert severity level | `CRITICAL`, `WARNING`, `INFO` |
+| `{KIND}` | Alert kind/type | `container_stopped`, `cpu_high` |
+| `{TITLE}` | Alert title | `Container Stopped - nginx-proxy` |
+| `{MESSAGE}` | Alert message | `Container exited unexpectedly` |
+| `{STATE}` | Alert state | `firing`, `resolved` |
 | `{RULE_NAME}` | Alert rule that triggered | `Critical Containers` |
 | `{RULE_ID}` | Alert rule ID | `rule_456` |
-| `{TRIGGERED_BY}` | What triggered the alert | `state_monitor` |
+| **State Changes** | | |
+| `{OLD_STATE}` | Previous container state | `running` |
+| `{NEW_STATE}` | Current container state | `exited` |
+| `{EXIT_CODE}` | Container exit code (formatted) | `137 (SIGKILL - Force killed / OOM)` |
 | `{EVENT_TYPE}` | Docker event type | `container_die` |
-| `{EXIT_CODE}` | Container exit code | `137` |
+| **Timestamps** | | |
+| `{TIMESTAMP}` | Full timestamp (local timezone) | `2025-09-29 14:23:45` |
+| `{TIME}` | Time only | `14:23:45` |
+| `{DATE}` | Date only | `2025-09-29` |
+| `{FIRST_SEEN}` | When alert first occurred | `2025-09-29 14:20:00` |
+| `{LAST_SEEN}` | Most recent occurrence | `2025-09-29 14:23:45` |
+| **Metrics** | | |
+| `{CURRENT_VALUE}` | Current metric value | `85.5` (for CPU %), `450MB` (for memory) |
+| `{THRESHOLD}` | Configured threshold | `80` (for 80% threshold) |
+| **Container Updates** | | |
+| `{UPDATE_STATUS}` | Update status | `Available`, `Succeeded`, `Failed` |
+| `{CURRENT_IMAGE}` | Current image tag | `nginx:1.24` |
+| `{LATEST_IMAGE}` | Latest available image | `nginx:1.25` |
+| `{CURRENT_DIGEST}` | Current image digest | `sha256:abc123...` |
+| `{LATEST_DIGEST}` | Latest image digest | `sha256:def456...` |
+| `{PREVIOUS_IMAGE}` | Previous image (for updates) | `nginx:1.23` |
+| `{NEW_IMAGE}` | New image (for updates) | `nginx:1.24` |
+| `{ERROR_MESSAGE}` | Error message (conditional) | `Pull failed: timeout` |
+| **Health Checks** | | |
+| `{HEALTH_CHECK_URL}` | Health check endpoint (conditional) | `http://localhost:8080/health` |
+| `{CONSECUTIVE_FAILURES}` | Failure count (conditional) | `3/5 consecutive` |
+| `{FAILURE_THRESHOLD}` | Max failures allowed | `5` |
+| `{RESPONSE_TIME}` | Response time (conditional) | `1250ms` |
+| **Other** | | |
+| `{LABELS}` | Container labels | `env=prod, tier=frontend` |
+| `{SCOPE_TYPE}` | Alert scope | `Container`, `Host`, `Service` |
+| `{TRIGGERED_BY}` | Trigger source | `state_monitor`, `metric_monitor` |
 
-### Default Template
+**Note:** Conditional variables like `{ERROR_MESSAGE}`, `{HEALTH_CHECK_URL}`, etc. only appear when relevant data exists. Otherwise, they are removed from the final message.
 
+### Default Templates by Category
+
+DockMon v2 includes specialized templates for different alert types:
+
+**State Change Alerts:**
 ```markdown
-**DockMon Alert**
+🚨 **{SEVERITY} Alert: {KIND}**
+
+**Container:** {CONTAINER_NAME}
+**Host:** {HOST_NAME}
+**State change:** {OLD_STATE} to {NEW_STATE}
+**Exit code:** {EXIT_CODE}
+**Time:** {TIMESTAMP}
+**Rule:** {RULE_NAME}
+```
+
+**Metric Alerts (CPU, Memory, Disk):**
+```markdown
+🚨 **{SEVERITY} Alert: {KIND}**
+
+**Container:** {CONTAINER_NAME}
+**Host:** {HOST_NAME}
+**Current Value:** {CURRENT_VALUE} (threshold: {THRESHOLD})
+**Time:** {TIMESTAMP}
+**Rule:** {RULE_NAME}
+```
+
+**Health Check Alerts:**
+```markdown
+🏥 **{SEVERITY} Alert: Health Check Failed**
+
+**Container:** {CONTAINER_NAME}
+**Host:** {HOST_NAME}
+**Status:** {OLD_STATE} → {NEW_STATE}
+{HEALTH_CHECK_URL}{ERROR_MESSAGE}{CONSECUTIVE_FAILURES}{RESPONSE_TIME}
+**Time:** {TIMESTAMP}
+**Rule:** {RULE_NAME}
+```
+
+**Update Alerts:**
+```markdown
+🔄 **Container Update - {UPDATE_STATUS}**
 
 **Container:** `{CONTAINER_NAME}`
 **Host:** {HOST_NAME}
-**State Change:** `{OLD_STATE}` → `{NEW_STATE}`
-**Image:** {IMAGE}
+**Current:** {CURRENT_IMAGE}
+**Latest:** {LATEST_IMAGE}
+**Digest:** {LATEST_DIGEST}
 **Time:** {TIMESTAMP}
+**Update Status:** {UPDATE_STATUS}
 **Rule:** {RULE_NAME}
 ```
 
@@ -509,15 +598,28 @@ Triggered by: {RULE_NAME}
 {CONTAINER_NAME}: {NEW_STATE} at {TIME}
 ```
 
-### Customize Template
+### Customizing Templates
 
-1. Go to **Notifications** page
-2. Click **"Message Template"** tab
+**Global Default Template:**
+1. Navigate to **Settings** → **Alert & Notifications**
+2. Scroll to **Default Alert Template** section
 3. Edit the template using variables above
-4. Preview with **"Preview"** button
-5. **"Save"** changes
+4. Click **"Save"**
 
-All notification channels will use this template.
+**Category-Specific Templates:**
+1. Navigate to **Settings** → **Alert & Notifications**
+2. Find the category template section (Metric, State Change, Health, Update)
+3. Edit the template for that category
+4. Click **"Save"**
+
+**Per-Rule Custom Templates:**
+1. Navigate to **Settings** → **Alert Rules**
+2. Edit an existing rule or create a new one
+3. Expand the **Advanced Options** section
+4. Enter a custom template in the **Custom Template** field
+5. Click **"Save Rule"**
+
+Templates support Markdown formatting for bold (`**text**`), code blocks (`` `text` ``), and line breaks.
 
 ---
 
@@ -525,10 +627,10 @@ All notification channels will use this template.
 
 ### Test a Channel
 
-1. Go to **Notifications** page
-2. Find the channel you want to test
-3. Click the **"Test"** button
-4. You should receive a test notification
+1. Navigate to **Settings** → **Notification Channels**
+2. Find the channel you want to test in the list
+3. Click the **"Test"** button (icon button to the right of the channel)
+4. You should receive a test notification within seconds
 
 ### Test Message Content
 
@@ -561,34 +663,41 @@ Test messages include:
 
 ### Edit a Channel
 
-1. Go to **Notifications** page
-2. Click the **Edit** icon on the channel
-3. Modify configuration
-4. **Test** to verify changes
-5. **Save**
+1. Navigate to **Settings** → **Notification Channels**
+2. Click the **Edit** icon (pencil) next to the channel
+3. Modify any configuration fields
+4. Optionally click **"Test"** to verify changes
+5. Click **"Save"**
 
-### Disable a Channel
+### Enable/Disable a Channel
 
-1. Go to **Notifications** page
-2. Click the **Edit** icon on the channel
-3. Uncheck **"Enabled"**
-4. **Save**
+**Quick Toggle:**
+1. Navigate to **Settings** → **Notification Channels**
+2. Click the **Power** icon next to the channel
+3. Channel is immediately enabled/disabled
+4. Disabled channels won't send notifications but remain configured
 
-The channel will stop sending notifications but remains configured.
+**Via Edit:**
+1. Click the **Edit** icon on the channel
+2. Toggle the **"Enabled"** checkbox
+3. Click **"Save"**
 
 ### Delete a Channel
 
-⚠️ **Warning:** If alert rules use ONLY this channel, those rules will also be deleted.
+⚠️ **Warning:** Deleting a channel affects linked alert rules.
 
-1. Go to **Notifications** page
-2. Click the **Delete** icon on the channel
-3. Review which alert rules will be affected
+1. Navigate to **Settings** → **Notification Channels**
+2. Click the **Delete** icon (trash) next to the channel
+3. Review the deletion confirmation dialog showing:
+   - Which alert rules use this channel
+   - Whether any rules will be deleted (if they only use this channel)
 4. Confirm deletion
 
 **What happens:**
-- Channel is deleted
-- Alert rules using ONLY this channel are deleted
-- Alert rules with multiple channels have this channel removed
+- Channel is permanently deleted
+- Alert rules using ONLY this channel may be affected (warned before deletion)
+- Alert rules with multiple channels have this channel removed but remain active
+- You can re-create the channel later if needed
 
 ---
 

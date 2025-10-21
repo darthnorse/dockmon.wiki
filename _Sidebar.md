@@ -8,6 +8,8 @@
 - [Dashboard](Dashboard)
 - [Managing Hosts](Managing-Hosts)
 - [Container Operations](Container-Operations)
+- [Container Tagging](Container-Tagging)
+- [Bulk Operations](Bulk-Operations)
 - [Auto-Restart](Auto-Restart)
 - [Event Viewer](Event-Viewer)
 - [Container Logs](Container-Logs)
@@ -16,6 +18,8 @@
 - [Alert Rules](Alert-Rules)
 - [Notifications](Notifications)
 - [Blackout Windows](Blackout-Windows)
+- [Automatic Updates](Automatic-Updates)
+- [Health Checks](Health-Checks)
 - [Settings](Settings)
 
 **Remote Monitoring**

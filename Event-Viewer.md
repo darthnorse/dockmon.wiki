@@ -14,7 +14,7 @@ Every significant action in DockMon generates an event log entry with detailed i
 
 ## Accessing the Event Viewer
 
-Navigate to **Events** in the sidebar under the "Audit" section.
+Navigate to **Events** in the sidebar. The Events page displays a comprehensive table-based event log viewer with advanced filtering and search capabilities.
 
 ## Features
 
@@ -24,11 +24,12 @@ Events appear in real-time as they occur via WebSocket connection. No manual ref
 ### Advanced Filtering
 
 Filter events by:
-- **Time Range** - Last hour, 6 hours, 12 hours, 24 hours, or all time
-- **Category** - Container, Host, Alert, Notification, System, User
-- **Severity** - Critical, Error, Warning, Info, Debug
-- **Host** - Filter by specific Docker host
-- **Search** - Free-text search across event titles and messages
+- **Time Range** - Last hour, 6 hours, 12 hours, 24 hours, 48 hours, 7 days, 30 days, or all time
+- **Category** - Container, Host, Alert, Notification, System, User (multi-select)
+- **Severity** - Critical, Error, Warning, Info, Debug (multi-select)
+- **Host** - Filter by specific Docker host (multi-select with search)
+- **Container** - Filter by specific container (multi-select with search)
+- **Search** - Real-time search across event titles and messages
 
 ### Sorting
 
@@ -38,7 +39,7 @@ Toggle between:
 
 ### Pagination
 
-Events are paginated with 50 events per page for optimal performance. Navigate between pages using the controls at the bottom.
+Events are paginated with dynamic page sizing based on your screen height (typically 15-35 events per page) for optimal performance. Navigate between pages using the controls at the bottom. The page size automatically adjusts to fit your viewport.
 
 ## Event Categories
 
@@ -115,11 +116,13 @@ All events are stored in the DockMon database and persist across container resta
 
 ## Tips
 
-- **Quick Search**: Use the search box to find specific containers, hosts, or error messages
-- **Multiple Filters**: Combine category, severity, and host filters for precise results
-- **Reverse Chronological**: Default "Newest First" sorting helps you see recent issues quickly
-- **Pagination**: Navigate through pages to review historical events
-- **Dynamic Sizing**: The event viewer adapts to your screen resolution for optimal viewing
+- **Quick Search**: Use the search box to find specific containers, hosts, or error messages in real-time
+- **Multiple Filters**: Combine category, severity, host, and container filters for precise results
+- **Flexible Sorting**: Toggle between "Newest First" and "Oldest First" - your preference is saved
+- **Multi-Select Filters**: Select multiple categories, severities, hosts, or containers simultaneously
+- **Export Events**: Download filtered event data for offline analysis or reporting
+- **Dynamic Sizing**: The event viewer automatically adapts to your screen height for optimal viewing
+- **Filter Persistence**: Your filter selections are remembered during your session
 
 ## Related Pages
 
