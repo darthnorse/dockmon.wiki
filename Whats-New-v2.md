@@ -212,17 +212,6 @@
 
 See the [Migration Guide](https://github.com/darthnorse/dockmon/wiki/Migration-Guide) for detailed instructions.
 
-## 📚 New Documentation
-
-### Wiki Pages Added
-- [Quick Start Guide](https://github.com/darthnorse/dockmon/wiki/Quick-Start)
-- [Alert System Guide](https://github.com/darthnorse/dockmon/wiki/Alerts)
-- [Container Updates](https://github.com/darthnorse/dockmon/wiki/Container-Updates)
-- [Health Checks](https://github.com/darthnorse/dockmon/wiki/Health-Checks)
-- [Migration Guide](https://github.com/darthnorse/dockmon/wiki/Migration-Guide)
-- [API Reference](https://github.com/darthnorse/dockmon/wiki/API-Reference)
-- [Troubleshooting](https://github.com/darthnorse/dockmon/wiki/Troubleshooting)
-
 ## 🎁 Quality of Life Improvements
 
 - **Toast notifications**: Instant feedback for all actions
