@@ -73,14 +73,7 @@ Deploy multi-container applications using Docker Compose syntax.
 - Complex microservice architectures
 - Applications with service dependencies
 
-**Example Configuration:**
-```json
-{
-  "compose_yaml": "version: '3.8'\nservices:\n  web:\n    image: nginx:alpine\n    ports:\n      - '8080:80'\n  db:\n    image: postgres:15\n    environment:\n      POSTGRES_PASSWORD: secret\n"
-}
-```
-
-**The compose_yaml field contains Docker Compose YAML:**
+**Example Docker Compose YAML:**
 ```yaml
 version: '3.8'
 services:
@@ -93,6 +86,8 @@ services:
     environment:
       POSTGRES_PASSWORD: secret
 ```
+
+**Note:** In the API/UI, this YAML is provided in the `compose_yaml` field as a string.
 
 ## Deployment Lifecycle
 
