@@ -22,7 +22,7 @@ The deployment system automates container lifecycle operations with:
 - **Automated Deployment**: Pull images, create containers, start services
 - **Real-time Progress**: Live updates via WebSocket during deployment
 - **Security Validation**: Pre-deployment security checks with multiple severity levels
-- **Rollback Support**: Automatic cleanup on failure (configurable)
+- **Rollback Support**: Automatic cleanup on failure
 - **Template System**: Save and reuse configurations with variable substitution
 - **Stack Support**: Deploy multi-container applications using Docker Compose
 
@@ -473,18 +473,16 @@ Overall: 35% complete
 
 ### Automatic Rollback
 
-When a deployment fails, DockMon can automatically clean up:
+When a deployment fails, DockMon automatically attempts to clean up:
 
 **Rollback Behavior:**
-- **Enabled by default** (`rollback_on_failure: true`)
 - Removes created containers
 - Cleans up resources (networks, volumes if not in use)
 - Transitions deployment to `rolled_back` state
 
 **Rollback Conditions:**
-1. Deployment has `rollback_on_failure: true`
-2. Deployment has NOT reached commitment point
-3. Deployment is in a rollback-eligible state
+1. Deployment has NOT reached commitment point
+2. Deployment is in a rollback-eligible state (validating, pulling_image, creating, starting, or failed)
 
 ### Commitment Point Protection
 
@@ -530,8 +528,7 @@ For failed deployments with `committed=true`:
 
 | State | Committed | Rollback Performed | Container Status |
 |-------|-----------|-------------------|------------------|
-| **failed** | No | Yes (if enabled) | Removed |
-| **failed** | No | No (disabled) | Exists but stopped |
+| **failed** | No | Yes (automatic) | Removed |
 | **failed** | Yes | No (protected) | Exists, may be running |
 | **rolled_back** | No | Yes | Removed successfully |
 
