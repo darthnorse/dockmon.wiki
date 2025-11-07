@@ -402,16 +402,15 @@ image: "nginx:latest"
 - **Risk**: Unpredictable updates, lack of reproducibility
 - **Recommendation**: Use specific version tags (e.g., `nginx:1.25-alpine`)
 
-### Override Security Checks
+### Security Check Enforcement
 
-CRITICAL security issues block deployment by default. To override:
+CRITICAL security issues will block deployment. There is currently no way to override these checks in the UI for safety reasons.
 
-**Note**: This feature may require admin privileges (check your DockMon configuration).
+**If you encounter a CRITICAL security violation:**
+1. **Fix the security issue** (strongly recommended) - Remove privileged mode, dangerous mounts, etc.
+2. **Understand the risk** - If you must proceed, manually deploy the container using `docker run` commands outside of DockMon
 
-Currently, security overrides are not exposed in the UI for safety. If you need to deploy with security violations, you must:
-1. Fix the security issue (recommended)
-2. Contact your DockMon administrator
-3. Use the API directly with appropriate authorization
+HIGH, MEDIUM, and LOW warnings will not block deployment but should be reviewed and addressed when possible.
 
 ## Progress Tracking
 
