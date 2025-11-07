@@ -10,6 +10,7 @@
 - [Container Operations](Container-Operations)
 - [Container Tagging](Container-Tagging)
 - [Bulk Operations](Bulk-Operations)
+- [Deployments](Deployments)
 - [Auto-Restart](Auto-Restart)
 - [Event Viewer](Event-Viewer)
 - [Container Logs](Container-Logs)
