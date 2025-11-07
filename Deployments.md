@@ -87,7 +87,7 @@ services:
       POSTGRES_PASSWORD: secret
 ```
 
-**Note:** In the API/UI, this YAML is provided in the `compose_yaml` field as a string.
+**Note:** In the deployment form, paste this YAML into the Compose YAML field.
 
 ## Deployment Lifecycle
 
@@ -129,7 +129,7 @@ Once a container is successfully **created** in Docker, the deployment is marked
 
 ## Creating Deployments
 
-### Via UI
+### Creating a Deployment
 
 1. Navigate to **Deployments** page
 2. Click **New Deployment**
@@ -141,33 +141,7 @@ Once a container is successfully **created** in Docker, the deployment is marked
 6. Click **Create Deployment**
 7. Click **Execute** to start deployment
 
-### Via API
-
-**Create Deployment:**
-```bash
-POST /api/deployments
-Content-Type: application/json
-
-{
-  "host_id": "host-uuid",
-  "name": "my-nginx",
-  "deployment_type": "container",
-  "definition": {
-    "image": "nginx:1.25-alpine",
-    "ports": ["8080:80"]
-  },
-  "rollback_on_failure": true
-}
-```
-
-**Execute Deployment:**
-```bash
-POST /api/deployments/{deployment_id}/execute
-```
-
-**Monitor Progress:**
-- Connect to WebSocket at `/ws/`
-- Listen for `deployment_progress` events with real-time updates
+The deployment will begin executing and you'll see real-time progress updates in the UI.
 
 ### Configuration Options
 
@@ -475,59 +449,16 @@ Deployments provide real-time progress updates via WebSocket.
 - Running health check commands
 - Verifying container is responsive
 
-### WebSocket Events
+### Real-time Updates
 
-Connect to `/ws/` and listen for deployment events:
+The Deployments page automatically receives real-time updates via WebSocket connection:
 
-**DEPLOYMENT_CREATED:**
-```json
-{
-  "type": "deployment_created",
-  "deployment_id": "host-uuid:abc123def456",
-  "name": "my-nginx",
-  "status": "planning"
-}
-```
+- **Progress bar** updates as deployment progresses
+- **Status badge** changes as deployment transitions through states
+- **Stage description** shows current operation (e.g., "Pulling image", "Starting container")
+- **Error messages** appear immediately if deployment fails
 
-**DEPLOYMENT_PROGRESS:**
-```json
-{
-  "type": "deployment_progress",
-  "deployment_id": "host-uuid:abc123def456",
-  "status": "pulling_image",
-  "progress": {
-    "overall_percent": 35,
-    "stage": "Pulling image nginx:1.25-alpine - Layer 3/5 (60%)"
-  }
-}
-```
-
-**DEPLOYMENT_COMPLETED:**
-```json
-{
-  "type": "deployment_completed",
-  "deployment_id": "host-uuid:abc123def456",
-  "status": "running",
-  "progress": {
-    "overall_percent": 100,
-    "stage": "Deployment completed - container running"
-  }
-}
-```
-
-**DEPLOYMENT_FAILED:**
-```json
-{
-  "type": "deployment_failed",
-  "deployment_id": "host-uuid:abc123def456",
-  "status": "failed",
-  "error": "Container health check failed after 60s",
-  "progress": {
-    "overall_percent": 100,
-    "stage": "Health check failed"
-  }
-}
-```
+You don't need to refresh the page - all updates happen automatically.
 
 ### Layer-by-Layer Progress
 
@@ -837,13 +768,3 @@ For failed deployments with `committed=true`:
 - [Managing Hosts](Managing-Hosts)
 - [Settings](Settings)
 - [Security Guide](Security-Guide)
-
-**API Reference:**
-- `POST /api/deployments` - Create deployment
-- `POST /api/deployments/{id}/execute` - Execute deployment
-- `GET /api/deployments` - List deployments
-- `DELETE /api/deployments/{id}` - Delete deployment
-- `POST /api/templates` - Create template
-- `GET /api/templates` - List templates
-- `PUT /api/templates/{id}` - Update template
-- `DELETE /api/templates/{id}` - Delete template
