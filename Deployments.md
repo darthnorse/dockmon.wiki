@@ -285,11 +285,6 @@ Template variables use `${VARIABLE_NAME}` syntax and are replaced at deployment 
 - Variables can be marked as `required` (must be provided)
 - Undefined variables in templates will keep the `${VAR}` placeholder
 
-### Built-in vs User Templates
-
-- **Built-in Templates**: Provided by DockMon, read-only, cannot be edited or deleted
-- **User Templates**: Created by you, fully editable and deletable
-
 ### Saving Deployments as Templates
 
 After creating a successful deployment, you can save it as a template for reuse:
@@ -752,14 +747,6 @@ For failed deployments with `committed=true`:
 - Use format: `${VARIABLE_NAME}` (uppercase with underscores)
 - Ensure variable value provided when deploying from template
 
-### Cannot Edit or Delete Template
-
-**Cause:** Template is built-in (system template)
-
-**Solution:**
-- Built-in templates are read-only
-- Clone template to create editable copy
-- Or create new custom template
 
 ---
 
