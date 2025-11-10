@@ -1048,7 +1048,6 @@ Matches: `prod-server-1`, `prod-server-2`
 - [Blackout Windows](Blackout-Windows) - Scheduled quiet hours
 - [Tags](Tags) - Container and host tagging
 - [Settings](Settings) - Global alert configuration
-- [API Reference](API-Reference) - Alert API endpoints
 
 ---
 

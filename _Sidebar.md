@@ -28,9 +28,7 @@
 
 **Advanced**
 - [Reverse Proxy Deployment](Reverse-Proxy-Deployment)
-- [API Reference](API-Reference)
 - [Security Guide](Security-Guide)
-- [WebSocket API](WebSocket-API)
 
 **Development**
 - [Development Setup](Development-Setup)

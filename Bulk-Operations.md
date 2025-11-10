@@ -684,34 +684,6 @@ Container "nginx": Skipped - Already running
 
 ---
 
-## API Reference
-
-Bulk operations can also be triggered via API for automation:
-
-**Endpoint:** `POST /api/v2/batch`
-
-**Request body:**
-```json
-{
-  "scope": "container",
-  "action": "restart",
-  "container_ids": ["abc123", "def456", "ghi789"],
-  "params": {}
-}
-```
-
-**Response:**
-```json
-{
-  "job_id": "job_abc123def456",
-  "status": "queued"
-}
-```
-
-**Check status:** `GET /api/v2/batch/{job_id}`
-
-See API documentation for full details.
-
 ---
 
 ## Need Help?

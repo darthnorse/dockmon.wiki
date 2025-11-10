@@ -127,8 +127,6 @@ These pages are referenced but not yet created:
 **Advanced:**
 - mTLS-Configuration.md - Manual mTLS setup
 - Platform-Guides.md - Platform-specific guides
-- API-Reference.md - REST and WebSocket API
-- WebSocket-API.md - WebSocket protocol
 
 **Development:**
 - Development-Setup.md - Local development

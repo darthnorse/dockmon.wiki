@@ -57,7 +57,6 @@ Configure DockMon for your needs:
 ### Advanced Topics
 - [Remote Docker Setup](Remote-Docker-Setup) - Monitor remote Docker hosts
 - [Security Guide](Security-Guide) - Security best practices
-- [API Reference](API-Reference) - REST and WebSocket APIs
 
 ### Development
 - [Development Setup](Development-Setup) - Set up local development environment
