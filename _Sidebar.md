@@ -20,6 +20,7 @@
 - [Notifications](Notifications)
 - [Blackout Windows](Blackout-Windows)
 - [Automatic Updates](Automatic-Updates)
+- [Private Registry Credentials](registry-credentials)
 - [Health Checks](Health-Checks)
 - [Settings](Settings)
 
