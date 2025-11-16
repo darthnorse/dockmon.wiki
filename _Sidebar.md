@@ -28,6 +28,8 @@
 - [Remote Docker Setup](Remote-Docker-Setup)
 
 **Advanced**
+- [API Access](API-Access)
+- [Homepage Integration](Homepage-Integration)
 - [Reverse Proxy Deployment](Reverse-Proxy-Deployment)
 - [Security Guide](Security-Guide)
 
