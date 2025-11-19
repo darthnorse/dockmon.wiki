@@ -441,41 +441,199 @@ See [Auto-Restart](Auto-Restart.md) for detailed auto-restart documentation.
 
 ### Environment Variables
 
-Some advanced settings are configured via environment variables (Docker Compose/run command):
+Advanced settings configured via environment variables in Docker Compose or docker run commands.
 
-**Database path**:
+#### Application Settings
+
+**Log Level**:
 ```yaml
-DOCKMON_DB_PATH=/data/dockmon.db
+DOCKMON_LOG_LEVEL=INFO
 ```
+- Options: `DEBUG`, `INFO`, `WARNING`, `ERROR`, `CRITICAL`
+- Default: `INFO`
+- Use `DEBUG` for troubleshooting, `WARNING` or `ERROR` for production
 
-**Log level**:
+**Host and Port**:
 ```yaml
-LOG_LEVEL=INFO  # Options: DEBUG, INFO, WARNING, ERROR, CRITICAL
+DOCKMON_HOST=0.0.0.0
+DOCKMON_PORT=8080
 ```
+- Default host: `0.0.0.0` (all interfaces)
+- Default port: `8080`
+- Change if port conflicts with other services
 
-**WebSocket port**:
+**Reverse Proxy Mode**:
 ```yaml
-WEBSOCKET_PORT=8765
+REVERSE_PROXY_MODE=true
 ```
+- Default: `false`
+- Set to `true` when deploying behind reverse proxy (nginx, Traefik, etc.)
+- Enables proper handling of `X-Forwarded-For` headers and subpath deployments
+- See [Reverse Proxy Deployment](Reverse-Proxy-Deployment.md) for details
 
-**Backend port**:
+#### Security Settings
+
+**Session Timeout**:
 ```yaml
-BACKEND_PORT=5000
+DOCKMON_SESSION_TIMEOUT_HOURS=24
 ```
+- Default: `24` hours
+- Range: `1` to `8760` hours (1 year max)
+- How long users stay logged in before auto-logout
+- Isolated environments can use longer timeouts (e.g., 168 hours = 1 week)
+- Security-sensitive environments should use shorter timeouts (e.g., 2-8 hours)
 
-**Frontend port**:
+**Credentials File**:
 ```yaml
-FRONTEND_PORT=80
+DOCKMON_CREDENTIALS_FILE=/app/data/credentials.json
 ```
+- Default: `/app/data/credentials.json`
+- Path to user credentials file
+- Stored in Docker volume for persistence
 
-**TLS/mTLS**:
+**CORS Origins**:
+```yaml
+DOCKMON_CORS_ORIGINS=https://example.com,https://dashboard.example.com
+```
+- Default: Empty (allows all origins)
+- Comma-separated list of allowed origins for CORS
+- Use when embedding DockMon in other applications
+- Leave empty for typical deployments
+
+#### Database Settings
+
+**Database Path**:
+```yaml
+DOCKMON_DATABASE_URL=sqlite:////app/data/dockmon.db
+```
+- Default: `sqlite:////app/data/dockmon.db`
+- SQLite database file location
+- Must be in persistent volume for data retention
+
+#### TLS/mTLS Settings
+
+**TLS Certificates**:
 ```yaml
 DOCKMON_TLS_CERT=/certs/server.crt
 DOCKMON_TLS_KEY=/certs/server.key
-DOCKMON_CA_CERT=/certs/ca.crt  # For mTLS
+DOCKMON_CA_CERT=/certs/ca.crt  # For mTLS only
+```
+- Optional: DockMon includes self-signed certificates by default
+- Provide custom certificates for production deployments
+- `DOCKMON_CA_CERT` required only for mutual TLS (mTLS)
+- See [Security Guide](Security-Guide.md) for certificate setup
+
+#### Image Digest Cache TTL
+
+Configure cache duration for registry digest lookups. Caching reduces API calls to Docker registries and helps avoid rate limits.
+
+**Cache TTL for `:latest` tags** (frequently changing):
+```yaml
+DOCKMON_CACHE_TTL_LATEST=1800
+```
+- Default: `1800` seconds (30 minutes)
+- Short TTL because `:latest` images change frequently
+- Balance between freshness and API efficiency
+
+**Cache TTL for pinned tags** (e.g., `nginx:1.25.3`):
+```yaml
+DOCKMON_CACHE_TTL_PINNED=86400
+```
+- Default: `86400` seconds (24 hours)
+- Long TTL because pinned versions never change
+- Safe to cache for extended periods
+
+**Cache TTL for floating tags** (e.g., `nginx:1.25`):
+```yaml
+DOCKMON_CACHE_TTL_FLOATING=21600
+```
+- Default: `21600` seconds (6 hours)
+- Medium TTL for minor/patch version tags
+- May update when new patch versions are released
+
+**Default cache TTL** (unrecognized tag patterns):
+```yaml
+DOCKMON_CACHE_TTL_DEFAULT=21600
+```
+- Default: `21600` seconds (6 hours)
+- Used when tag pattern doesn't match above categories
+
+**Cache Notes**:
+- Cache is stored in database and persists across restarts
+- View cache contents in Settings → Container Updates → "View Registry Cache"
+- Cache is invalidated when a container is successfully updated
+- Expired entries are cleaned up automatically during maintenance cycles
+
+#### Rate Limiting
+
+Configure rate limits per endpoint category to prevent abuse:
+
+**Default Endpoints** (general API):
+```yaml
+DOCKMON_RATE_LIMIT_DEFAULT=120      # Requests per minute
+DOCKMON_RATE_BURST_DEFAULT=20       # Burst allowance
+DOCKMON_RATE_VIOLATIONS_DEFAULT=8   # Violations before ban
 ```
 
-See [Installation documentation](https://github.com/darthnorse/dockmon/wiki/Installation) for complete environment variable reference.
+**Authentication Endpoints** (login, logout):
+```yaml
+DOCKMON_RATE_LIMIT_AUTH=60
+DOCKMON_RATE_BURST_AUTH=15
+DOCKMON_RATE_VIOLATIONS_AUTH=5
+```
+
+**Host Endpoints** (host management):
+```yaml
+DOCKMON_RATE_LIMIT_HOSTS=60
+DOCKMON_RATE_BURST_HOSTS=15
+DOCKMON_RATE_VIOLATIONS_HOSTS=8
+```
+
+**Container Endpoints** (container operations):
+```yaml
+DOCKMON_RATE_LIMIT_CONTAINERS=200
+DOCKMON_RATE_BURST_CONTAINERS=40
+DOCKMON_RATE_VIOLATIONS_CONTAINERS=15
+```
+
+**Notification Endpoints** (sending notifications):
+```yaml
+DOCKMON_RATE_LIMIT_NOTIFICATIONS=30
+DOCKMON_RATE_BURST_NOTIFICATIONS=10
+DOCKMON_RATE_VIOLATIONS_NOTIFICATIONS=5
+```
+
+**Rate Limit Notes**:
+- Limits are per-client (IP address)
+- Burst allows temporary spikes above the rate limit
+- Violations tracked across a sliding window
+- Exceeding violations triggers temporary ban
+- Defaults are suitable for most deployments
+- Increase for high-frequency automation, decrease for public instances
+
+#### Example Docker Compose Configuration
+
+```yaml
+services:
+  dockmon:
+    image: darthnorse/dockmon:latest
+    container_name: dockmon
+    restart: unless-stopped
+    ports:
+      - "8001:443"
+    environment:
+      - TZ=America/New_York
+      - DOCKMON_LOG_LEVEL=INFO
+      - DOCKMON_SESSION_TIMEOUT_HOURS=168  # 1 week for isolated environment
+      - REVERSE_PROXY_MODE=false
+      - DOCKMON_RATE_LIMIT_DEFAULT=120
+    volumes:
+      - dockmon_data:/app/data
+      - /var/run/docker.sock:/var/run/docker.sock
+
+volumes:
+  dockmon_data:
+```
 
 ## Best Practices
 
