@@ -233,7 +233,7 @@ After configuring a channel:
 
 Configure automatic container image updates.
 
-See [Container Updates documentation](https://github.com/darthnorse/dockmon/wiki/Container-Updates) for comprehensive guide.
+See [Automatic Updates documentation](Automatic-Updates) for comprehensive guide.
 
 ### Global Update Settings
 
@@ -756,4 +756,4 @@ volumes:
 - [Blackout Windows](Blackout-Windows.md) - Maintenance window scheduling
 - [Alerts](https://github.com/darthnorse/dockmon/wiki/Alerts) - Alert rules and configuration
 - [Notifications](https://github.com/darthnorse/dockmon/wiki/Notifications) - Notification channel setup
-- [Container Updates](https://github.com/darthnorse/dockmon/wiki/Container-Updates) - Automatic update configuration
+- [Automatic Updates](Automatic-Updates) - Automatic update configuration

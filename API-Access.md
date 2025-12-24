@@ -335,19 +335,30 @@ curl https://dockmon.local:8001/api/hosts/HOST_ID/containers/CONTAINER_ID \
 ### Automated Container Updates
 
 ```bash
-# Trigger container update
-curl -X POST https://dockmon.local:8001/api/hosts/HOST_ID/containers/CONTAINER_ID/update \
+# Check for container update
+curl -X POST https://dockmon.local:8001/api/hosts/HOST_ID/containers/CONTAINER_ID/check-update \
+  -H "Authorization: Bearer YOUR_WRITE_KEY"
+
+# Execute container update (pulls new image, recreates container)
+curl -X POST https://dockmon.local:8001/api/hosts/HOST_ID/containers/CONTAINER_ID/execute-update \
   -H "Authorization: Bearer YOUR_WRITE_KEY"
 ```
 
-### Bulk Operations
+### Batch Operations
 
 ```bash
-# Restart all containers with tag "production"
-curl -X POST https://dockmon.local:8001/api/bulk/restart \
+# Restart multiple containers by ID
+curl -X POST https://dockmon.local:8001/api/batch \
   -H "Authorization: Bearer YOUR_WRITE_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"tags": ["production"]}'
+  -d '{
+    "scope": "containers",
+    "action": "restart",
+    "ids": ["HOST_ID:CONTAINER_ID_1", "HOST_ID:CONTAINER_ID_2"]
+  }'
+
+# Supported actions: start, stop, restart, add-tags, remove-tags,
+# set-auto-restart, set-auto-update, set-desired-state, check-updates
 ```
 
 ---

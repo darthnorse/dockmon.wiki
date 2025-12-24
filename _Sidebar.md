@@ -34,10 +34,7 @@
 - [Security Guide](Security-Guide)
 
 **Development**
-- [Development Setup](Development-Setup)
 - [Architecture](Architecture)
-- [Contributing](Contributing)
-- [Testing](Testing)
 
 **Help**
 - [Troubleshooting](Troubleshooting)

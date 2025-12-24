@@ -190,28 +190,6 @@
 - **Optimized rendering**: Virtual scrolling for large lists
 - **Async wrappers**: Non-blocking Docker SDK calls
 
-## 🔄 Migration from v1
-
-### What's Preserved
-- ✅ Hosts and configurations
-- ✅ Container history
-- ✅ Event logs
-- ✅ User accounts
-
-### What Needs Reconfiguration
-- ⚠️ Alert rules (new alert system)
-- ⚠️ mTLS certificates (OpenSSL 3.x requirements)
-
-### Migration Steps
-1. **Backup your database** before upgrading
-2. Pull the v2.0.0 Docker image
-3. Stop and remove the v1 container
-4. Start the v2 container (migration runs automatically)
-5. Regenerate mTLS certificates for remote hosts
-6. Recreate alert rules using the new system
-
-See the [Migration Guide](https://github.com/darthnorse/dockmon/wiki/Migration-Guide) for detailed instructions.
-
 ## 🎁 Quality of Life Improvements
 
 - **Toast notifications**: Instant feedback for all actions

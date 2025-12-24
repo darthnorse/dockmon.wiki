@@ -36,8 +36,6 @@ DockMon v2 is a complete rewrite with significant improvements:
 - Optimized container stats collection
 - Faster WebSocket updates
 
-See the [Migration Guide](Migration-Guide) for upgrade instructions.
-
 ### Does DockMon work with Docker Swarm or Kubernetes?
 
 Currently, DockMon is designed for standalone Docker hosts and Docker Compose. Swarm and Kubernetes support is not currently available but may be added in future versions.
@@ -199,13 +197,13 @@ No additional software is needed on remote servers. You only need to configure t
 
 ### Can I monitor Docker on unRAID?
 
-Yes! See [Platform Guides](Platform-Guides#unraid) for unRAID-specific instructions.
+Yes! See [Installation Guide](Installation#unraid) for unRAID-specific instructions.
 
 ### Can I monitor Docker on Synology/QNAP NAS?
 
 Yes! See platform-specific guides:
-- [Synology DSM](Platform-Guides#synology-nas)
-- [QNAP](Platform-Guides#qnap-nas)
+- [Synology DSM](Installation#synology-nas)
+- [QNAP](Installation#qnap-nas)
 
 ---
 
@@ -327,8 +325,6 @@ Not recommended. v2 uses a different database schema and alert system. Downgradi
 - Event logs
 - User accounts
 
-See [Migration Guide](Migration-Guide) for detailed upgrade instructions.
-
 ---
 
 ## Updates & Upgrades
@@ -346,10 +342,6 @@ docker compose up -d
 ```
 
 Your data is preserved in the `dockmon_data` volume.
-
-**For v1 to v2 upgrade:**
-
-See the [Migration Guide](Migration-Guide) for detailed instructions. The v1→v2 upgrade includes automatic database migration but requires manual steps for certificates and alert rules.
 
 ### Will updates break my configuration?
 
@@ -466,7 +458,7 @@ See [Troubleshooting](Troubleshooting#notification-problems).
 
 - Report bugs: [GitHub Issues](https://github.com/darthnorse/dockmon/issues)
 - Request features: [GitHub Discussions](https://github.com/darthnorse/dockmon/discussions)
-- Submit PRs: See [Contributing](Contributing)
+- Submit PRs: Fork the repo and submit a pull request
 - Improve docs: Edit this wiki!
 
 ### Can I translate DockMon?

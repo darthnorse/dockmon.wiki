@@ -297,7 +297,7 @@ Keep containers up-to-date automatically:
    - **Tag filters** - Only update containers with specific tags
 3. View available updates in the **Updates** widget on the dashboard
 
-See [Container Updates](Container-Updates) for details.
+See [Automatic Updates](Automatic-Updates) for details.
 
 ## Troubleshooting Setup
 
@@ -326,7 +326,7 @@ Now that setup is complete, explore the v2 features:
 - [Dashboard Overview](Dashboard) - Learn about widget customization and views
 - [Managing Hosts](Managing-Hosts) - Add remote Docker hosts
 - [Container Operations](Container-Operations) - Manage containers and bulk operations
-- [Container Tags](Container-Tags) - Organize with tags
+- [Container Tagging](Container-Tagging) - Organize with tags
 - [Event Viewer](Event-Viewer) - Explore the event log
 - [Container Logs](Container-Logs) - View real-time logs
-- [Configuration](Configuration) - Advanced configuration options
+- [Settings](Settings) - Advanced configuration options

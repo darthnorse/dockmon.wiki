@@ -4,14 +4,12 @@
 
 DockMon is a comprehensive Docker container monitoring and management platform with real-time monitoring, intelligent auto-restart, multi-channel alerting, and complete event logging.
 
-> **Upgrading from v1?** See the [Migration Guide](Migration-Guide) for step-by-step instructions on upgrading to v2.0.
-
 ## Quick Links
 
 - **[Quick Start](Quick-Start)** - Get DockMon running in 5 minutes
 - **[Installation](Installation)** - Detailed installation guides for all platforms
 - **[User Guide](Dashboard)** - Learn how to use DockMon
-- **[Configuration](Configuration)** - Configure alerts, notifications, and settings
+- **[Settings](Settings)** - Configure alerts, notifications, and settings
 - **[What's New in v2](Whats-New-v2)** - Explore new features and improvements
 
 ## Key Features
@@ -41,7 +39,7 @@ Learn how to use DockMon:
 - [Dashboard Overview](Dashboard) - Understanding the dashboard and customization
 - [Managing Hosts](Managing-Hosts) - Add and manage Docker hosts
 - [Container Operations](Container-Operations) - Start, stop, restart containers
-- [Container Tags](Container-Tags) - Organize containers with custom tags
+- [Container Tagging](Container-Tagging) - Organize containers with custom tags
 - [Bulk Operations](Bulk-Operations) - Manage multiple containers at once
 - [Auto-Restart](Auto-Restart) - Configure automatic container restart
 - [Health Checks](Health-Checks) - Monitor container HTTP/HTTPS endpoints
@@ -59,11 +57,7 @@ Configure DockMon for your needs:
 - [Security Guide](Security-Guide) - Security best practices
 
 ### Development
-- [Development Setup](Development-Setup) - Set up local development environment
-- [Architecture](Architecture) - System architecture overview
-- [Technology Stack](Technology-Stack) - React 18, Go 1.23, Python 3.13, Alpine Linux
-- [Contributing](Contributing) - How to contribute to DockMon
-- [Testing](Testing) - Running tests
+- [Architecture](Architecture) - System architecture and technology stack
 
 ### Help
 - [Troubleshooting](Troubleshooting) - Common issues and solutions

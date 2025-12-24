@@ -736,4 +736,4 @@ Prevent alert fatigue by:
 
 - [Alert Rules](Alert-Rules) - Create rules to trigger these notifications
 - [Blackout Windows](Blackout-Windows) - Schedule quiet hours
-- [Configuration](Configuration) - Advanced notification settings
+- [Settings](Settings) - Advanced notification settings

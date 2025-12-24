@@ -451,7 +451,7 @@ Use `\n` for newlines, keep the string on one line.
 
 - [API Access Guide](API-Access) - Authentication and API key management
 - [Deployments Guide](Deployments) - Using the web UI for deployments
-- [Templates](Templates) - Create reusable deployment templates
+- [Deployment Templates](Deployments#deployment-templates) - Create reusable deployment templates
 
 ---
 

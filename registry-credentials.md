@@ -305,9 +305,9 @@ Planned features for future releases:
 
 ## Related Documentation
 
-- [Container Updates](./container-updates.md) - Update detection and tracking modes
-- [Update Policies](./update-policies.md) - Validation rules for protected containers
-- [Security Best Practices](./security.md) - General security recommendations
+- [Automatic Updates](Automatic-Updates) - Update detection and tracking modes
+- [Update Validation Policies](Automatic-Updates#update-validation-policies) - Validation rules for protected containers
+- [Security Best Practices](Security-Guide) - General security recommendations
 
 ---
 

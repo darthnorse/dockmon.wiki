@@ -1,8 +1,6 @@
 # Quick Start
 
-Get DockMon v2 running in under 5 minutes!
-
-> **Note:** This guide is for DockMon v2 with the modern React interface. If you're upgrading from v1, see the [Migration Guide](Migration-Guide).
+Get DockMon running in under 5 minutes!
 
 ## 1. Choose Your Platform
 
@@ -126,7 +124,7 @@ See the [Troubleshooting](Troubleshooting) page for detailed solutions.
 - [First Time Setup](First-Time-Setup) - Complete initial configuration and explore v2 features
 - [Dashboard Overview](Dashboard) - Learn about customizable widgets and views
 - [Managing Hosts](Managing-Hosts) - Add remote Docker hosts
-- [Container Tags](Container-Tags) - Organize containers with tags
+- [Container Tagging](Container-Tagging) - Organize containers with tags
 - [Event Viewer](Event-Viewer) - Explore the comprehensive event log
 - [Container Logs](Container-Logs) - View real-time logs from multiple containers
-- [Configuration](Configuration) - Configure alerts, notifications, and automatic updates
+- [Settings](Settings) - Configure alerts, notifications, and automatic updates

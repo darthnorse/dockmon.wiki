@@ -1046,7 +1046,7 @@ Matches: `prod-server-1`, `prod-server-2`
 
 - [Notifications](Notifications) - Setting up notification channels
 - [Blackout Windows](Blackout-Windows) - Scheduled quiet hours
-- [Tags](Tags) - Container and host tagging
+- [Container Tagging](Container-Tagging) - Container and host tagging
 - [Settings](Settings) - Global alert configuration
 
 ---

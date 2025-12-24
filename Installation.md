@@ -1,8 +1,6 @@
 # Installation Guide
 
-DockMon v2 can be installed on any system that supports Docker. Choose your installation method below.
-
-> **Note:** DockMon v2 features a complete rewrite with React, TypeScript, and Alpine Linux. If you're upgrading from v1, see the [Migration Guide](Migration-Guide) for important information about breaking changes.
+DockMon can be installed on any system that supports Docker. Choose your installation method below.
 
 ## Table of Contents
 

@@ -20,31 +20,129 @@ DockMon can monitor containers across **unlimited Docker hosts**, both local and
 
 **Security:** Secure - socket access is local only
 
-### Remote Docker Host
+### Remote Docker Host (Agent) - Recommended
 
-**What it is:** Docker running on another server/machine.
+**What it is:** Docker running on another server, monitored via the DockMon Agent.
+
+**Connection:** WebSocket (`agent://[agent-id]`)
+
+**Setup:** Install the DockMon Agent on the remote host and register it with a token.
+
+**Security:** Secure - Agent initiates outbound connection, no ports to expose on remote host.
+
+**Why use Agent:**
+- No firewall/port configuration needed on remote host
+- Works through NAT and firewalls (agent connects outbound)
+- Simpler setup - no certificate management
+- Network-resilient updates (agent completes operations independently)
+- Supports container updates, health checks, and compose deployments
+
+### Remote Docker Host (mTLS) - Legacy
+
+**What it is:** Docker running on another server, accessed directly via Docker API.
 
 **Connection:** TCP with mTLS (`tcp://[ip]:2376`)
 
-**Setup:** Manual configuration required - see [Remote Docker Setup](Remote-Docker-Setup)
+**Setup:** Manual certificate generation and Docker daemon configuration required - see [Remote Docker Setup](Remote-Docker-Setup)
 
-**Security:** ⚠️ **Requires mTLS certificates** - never use insecure TCP in production!
+**Security:** Requires mTLS certificates - never use insecure TCP in production!
+
+**When to use mTLS instead of Agent:**
+- You cannot install software on the remote host
+- Corporate policy requires direct Docker API access
+- You have existing mTLS infrastructure
 
 ---
 
 ## Adding a Host
 
-### Method 1: Via Hosts Page
+### Method 1: Install DockMon Agent (Recommended for Remote Hosts)
+
+The DockMon Agent is the easiest and most reliable way to monitor remote Docker hosts.
+
+#### Step 1: Generate Registration Token
 
 1. Navigate to **Hosts** in the sidebar
 2. Click **"Add Host"** button
-3. Fill in the host details (see below)
-4. Click **"Save"**
-5. DockMon will test the connection automatically
-6. If successful, the host appears in the table
-7. If failed, an error message will show what went wrong
+3. Select **"Agent"** tab
+4. Click **"Generate Token"**
+5. Copy the installation command shown
 
-### Method 2: During First Run
+#### Step 2: Install Agent on Remote Host
+
+**Option A: Docker (Recommended)**
+
+Run the command from Step 1 on your remote host:
+
+```bash
+docker run -d \
+  --name dockmon-agent \
+  --restart unless-stopped \
+  -v /var/run/docker.sock:/var/run/docker.sock:ro \
+  -e DOCKMON_URL=https://your-dockmon-server.com \
+  -e DOCKMON_TOKEN=your-registration-token \
+  ghcr.io/darthnorse/dockmon-agent:0.7.0
+```
+
+**Option B: Systemd Service (Bare Metal)**
+
+For hosts without Docker or where you prefer a system service:
+
+```bash
+# Download binary (amd64)
+curl -L https://github.com/darthnorse/dockmon/releases/download/agent-v0.7.0/dockmon-agent-linux-amd64 \
+  -o /usr/local/bin/dockmon-agent
+chmod +x /usr/local/bin/dockmon-agent
+
+# Create systemd service
+cat > /etc/systemd/system/dockmon-agent.service << 'EOF'
+[Unit]
+Description=DockMon Agent
+After=network.target docker.service
+
+[Service]
+Type=simple
+Environment=DOCKMON_URL=https://your-dockmon-server.com
+Environment=DOCKMON_TOKEN=your-registration-token
+ExecStart=/usr/local/bin/dockmon-agent
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+# Start service
+systemctl daemon-reload
+systemctl enable --now dockmon-agent
+```
+
+#### Step 3: Verify Connection
+
+Once the agent connects:
+- The host automatically appears in DockMon
+- Status shows "Online" with agent indicator
+- Containers are immediately visible
+
+### Method 2: Add mTLS Host (Legacy)
+
+For situations where you cannot use the Agent:
+
+1. Navigate to **Hosts** in the sidebar
+2. Click **"Add Host"** button
+3. Select **"Manual"** tab
+4. Fill in the host details:
+   - **Name:** Descriptive name
+   - **URL:** `tcp://[ip]:2376`
+   - **CA Certificate:** Paste CA cert content
+   - **Client Certificate:** Paste client cert content
+   - **Client Key:** Paste client key content
+5. Click **"Test Connection"**
+6. If successful, click **"Save"**
+
+See [Remote Docker Setup (mTLS)](Remote-Docker-Setup) for certificate generation.
+
+### Method 3: During First Run
 
 **Local Docker** is automatically added when you first start DockMon. No action needed!
 
@@ -63,62 +161,36 @@ DockMon can monitor containers across **unlimited Docker hosts**, both local and
 - Include environment (Production, Staging, Dev)
 - Include location if managing multiple sites
 
-### URL
-**Required:** Yes
+### URL (mTLS hosts only)
+**Required:** Yes (for mTLS hosts)
 **Format:**
 - Local: `unix:///var/run/docker.sock`
 - Remote (secure): `tcp://192.168.1.100:2376`
-- Remote (insecure): `tcp://192.168.1.100:2375` (⚠️ **NOT recommended**)
-
-**Examples:**
-```
-unix:///var/run/docker.sock        # Local Docker
-tcp://192.168.1.43:2376           # Remote with TLS
-tcp://production.example.com:2376  # Remote with hostname
-```
+- Remote (insecure): `tcp://192.168.1.100:2375` (NOT recommended)
 
 **Important:**
 - Port **2376** = TLS (secure)
-- Port **2375** = No TLS (insecure) ⚠️
+- Port **2375** = No TLS (insecure)
 - Always use port 2376 for remote hosts in production
 
-### TLS Certificates (For Remote Hosts Only)
+### TLS Certificates (For mTLS Hosts Only)
 
-When connecting to remote Docker hosts securely, you need three certificates:
+When connecting to remote Docker hosts via mTLS, you need three certificates:
 
 #### CA Certificate
-**Required for TLS:** Yes
 **What it is:** Certificate Authority that signed the server and client certificates
-**How to get:** Generated by mTLS setup script
 **Format:** PEM format, starts with `-----BEGIN CERTIFICATE-----`
 
 #### Client Certificate
-**Required for TLS:** Yes
 **What it is:** Certificate that identifies DockMon to the remote Docker daemon
-**How to get:** Generated by mTLS setup script (`client-cert.pem`)
 **Format:** PEM format, starts with `-----BEGIN CERTIFICATE-----`
 
 #### Client Key
-**Required for TLS:** Yes
 **What it is:** Private key for the client certificate
-**How to get:** Generated by mTLS setup script (`client-key.pem`)
 **Format:** PEM format, starts with `-----BEGIN RSA PRIVATE KEY-----` or `-----BEGIN PRIVATE KEY-----`
-**⚠️ Important:** Keep this secret! Never commit to git or share publicly.
+**Important:** Keep this secret! Never commit to git or share publicly.
 
-**How to paste certificates:**
-
-1. On the remote host, display the certificate:
-   ```bash
-   cat ~/.docker/certs/ca.pem
-   cat ~/.docker/certs/client-cert.pem
-   cat ~/.docker/certs/client-key.pem
-   ```
-
-2. Copy the **entire output** including the `-----BEGIN-----` and `-----END-----` lines
-
-3. Paste into the respective field in DockMon
-
-See [Remote Docker Setup](Remote-Docker-Setup) for detailed certificate generation instructions.
+See [Remote Docker Setup (mTLS)](Remote-Docker-Setup) for detailed certificate generation instructions.
 
 ---
 
@@ -165,21 +237,19 @@ If the connection fails, the host is **not added** and you'll see an error messa
 5. Click **"Save"**
 6. DockMon will test the new connection automatically
 
-**Note:** Editing a host **does NOT** affect its containers. Container data and auto-restart settings are preserved.
+**Note:**
+- For Agent hosts, the URL cannot be changed (managed by the agent)
+- Editing a host **does NOT** affect its containers. Container data and auto-restart settings are preserved.
 
 ### Common Edits
-
-**Change host IP/hostname:**
-- Update the URL field
-- Save (connection is tested automatically)
-
-**Update certificates:**
-- Paste new CA, client cert, or client key
-- Save (connection is tested automatically)
 
 **Rename host:**
 - Update the name field
 - Save
+
+**Update certificates (mTLS hosts):**
+- Paste new CA, client cert, or client key
+- Save (connection is tested automatically)
 
 ---
 
@@ -192,11 +262,15 @@ If the connection fails, the host is **not added** and you'll see an error messa
 3. Click the **Delete** icon in the Actions column
 4. Confirm deletion
 
-**⚠️ Warning:** This will:
+**Warning:** This will:
 - Remove the host from DockMon
 - Stop monitoring its containers
 - **Delete alert rules** specific to that host's containers
 - **NOT** affect the actual Docker host (it continues running normally)
+
+**For Agent hosts:** The agent will detect disconnection and attempt to reconnect. Either:
+- Stop/remove the agent on the remote host, or
+- The agent will fail to reconnect (token is invalidated)
 
 **What happens to containers:**
 - Container data is removed from DockMon
@@ -236,11 +310,17 @@ At the top of the modal, four KPI cards show:
 **Left Column:**
 
 **Host Information**
-- **Address**: Docker connection URL (unix socket or TCP address)
+- **Address**: Docker connection URL (unix socket, TCP address, or agent)
+- **Connection Type**: Local, Agent, or Remote (mTLS)
 - **OS**: Operating system version
 - **Docker Version**: Docker daemon version
 - **CPU**: Number of CPU cores
 - **Memory**: Total system memory
+
+**Agent Information** (for Agent hosts)
+- **Agent Version**: Version of the DockMon Agent
+- **Status**: Online/Offline
+- **Last Seen**: Last heartbeat timestamp
 
 **Tags**
 - View all tags assigned to this host
@@ -317,25 +397,33 @@ Hosts show their current status in the dashboard:
 ### Error
 - Connection issues
 - Authentication failures
-- Certificate problems
+- Certificate problems (mTLS)
+- Agent disconnected
 
 **Hover over the status** to see detailed error messages.
 
 ---
 
-## Host Security Status
+## Host Connection Types
 
-DockMon indicates the security level of each host connection:
+DockMon indicates the connection type and security level of each host:
 
-### Secure
-- Local Docker (Unix socket)
+### Local (Secure)
+- Local Docker via Unix socket
+- No network exposure
+
+### Agent (Secure)
+- Connected via DockMon Agent
+- Outbound-only connection from remote host
+- No ports exposed on remote host
+
+### Remote/mTLS (Secure)
 - Remote Docker with mTLS (port 2376 with certificates)
+- Requires firewall/port configuration
 
-### ⚠️ Insecure
+### Insecure
 - Remote Docker without TLS (port 2375)
 - **Not recommended for production!**
-
-**Best practice:** All remote hosts should show "Secure" status.
 
 ---
 
@@ -357,15 +445,34 @@ HomeNAS-Docker
 - Location (Site1, Site2, Remote, Local)
 - Purpose (Web, Database, Storage)
 
-**Certificate management:**
-- Use separate certificates for each host
-- Rotate certificates every 90-365 days
-- Keep certificates backed up securely
+**Agent management:**
+- Use Docker deployment for easy updates
+- Agent self-update available for systemd deployments
+- Monitor agent version in host details
 
 **Monitoring strategy:**
 - Critical hosts: Enable auto-restart and alerts
 - Development hosts: Monitor only, no auto-restart
 - Use [Alert Rules](Alert-Rules) to target specific hosts
+
+---
+
+## Migrating from mTLS to Agent
+
+If you have existing mTLS hosts and want to migrate to Agent:
+
+1. Install the DockMon Agent on the remote host
+2. Register with a new token
+3. DockMon automatically detects the same Docker engine
+4. You'll be prompted to migrate the existing host
+5. All container settings (tags, auto-restart, etc.) are preserved
+6. The old mTLS host is marked as replaced
+
+**Benefits of migrating:**
+- No more certificate management
+- Works through NAT/firewalls
+- More reliable updates (network-resilient)
+- Simpler troubleshooting
 
 ---
 
@@ -396,6 +503,7 @@ This is rare, but you can add it manually:
 
 **Performance:**
 - DockMon uses async I/O for efficient multi-host monitoring
+- Agent hosts are particularly efficient (push-based updates)
 - Each host is checked independently in the monitoring loop
 - Tested with 10+ hosts without performance issues
 - Performance depends on:
@@ -406,6 +514,7 @@ This is rare, but you can add it manually:
 
 **Scaling recommendations:**
 - Typical deployment: 10-50 hosts works well
+- Agent hosts scale better than mTLS hosts
 - If monitoring 100+ hosts, consider:
   - Increasing polling interval (30-60 seconds)
   - Allocating more RAM to DockMon container
@@ -416,7 +525,34 @@ This is rare, but you can add it manually:
 
 ## Troubleshooting
 
-### Host Shows Offline But Docker Is Running
+### Agent Host Shows Offline
+
+**Possible causes:**
+1. Agent container/service stopped
+2. Network connectivity issues
+3. DockMon server unreachable from agent
+4. WebSocket connection blocked by proxy
+
+**Solutions:**
+1. Check agent status:
+   ```bash
+   # Docker
+   docker logs dockmon-agent
+
+   # Systemd
+   journalctl -u dockmon-agent -f
+   ```
+
+2. Verify agent can reach DockMon:
+   ```bash
+   curl -I https://your-dockmon-server.com/api/health
+   ```
+
+3. Check for WebSocket issues (reverse proxy):
+   - Ensure `/api/agent/ws` allows WebSocket upgrades
+   - See [Reverse Proxy Deployment](Reverse-Proxy-Deployment)
+
+### mTLS Host Shows Offline But Docker Is Running
 
 **Possible causes:**
 1. Network connectivity issues
@@ -455,14 +591,16 @@ This is rare, but you can add it manually:
 **Possible causes:**
 1. Network instability
 2. Docker daemon restarting frequently
-3. Firewall rules changing
-4. Certificate issues
+3. Agent crashes (check logs)
+4. Firewall rules changing
+5. Certificate issues (mTLS)
 
 **Solutions:**
 1. Check network stability: `ping [host-ip]`
 2. Check Docker daemon logs for crashes
-3. Verify firewall rules are persistent
-4. Check certificate expiration dates
+3. Check agent logs for errors
+4. Verify firewall rules are persistent
+5. Check certificate expiration dates (mTLS)
 
 For more troubleshooting, see [Troubleshooting](Troubleshooting).
 
@@ -470,7 +608,7 @@ For more troubleshooting, see [Troubleshooting](Troubleshooting).
 
 ## Next Steps
 
-- [Remote Docker Setup](Remote-Docker-Setup) - Configure remote hosts with mTLS
+- [Remote Docker Setup](Remote-Docker-Setup) - Agent installation and mTLS configuration
 - [Container Operations](Container-Operations) - Manage containers on your hosts
 - [Alert Rules](Alert-Rules) - Set up alerts for specific hosts
 - [Security Guide](Security-Guide) - Best practices for host security
