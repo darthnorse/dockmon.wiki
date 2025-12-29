@@ -35,107 +35,23 @@ The DockMon Agent is a lightweight service that runs on your remote Docker host 
 - Linux system with systemd (for bare-metal deployment)
 - Network access from remote host to your DockMon server (outbound HTTPS)
 
-### Step 1: Generate Registration Token
+### Installation
 
 1. In DockMon, go to **Hosts** in the sidebar
 2. Click **"Add Host"**
 3. Select the **"Agent"** tab
-4. Click **"Generate Token"**
-5. Copy the installation command shown
+4. Optionally check **"Allow multiple agents to use this token"** for batch deployments
+5. Click **"Generate Registration Token"**
+6. Choose your install method (**Docker Container** or **System Service**)
+7. Copy and run the provided command on your remote host
 
-The token is valid for **15 minutes** and can only be used once.
+The token expires in **15 minutes**. For multi-use tokens, all agents must register within this window.
 
-### Step 2: Install the Agent
-
-Choose your preferred deployment method:
-
-#### Option A: Docker Container (Recommended)
-
-Run on your remote host:
-
-```bash
-docker run -d \
-  --name dockmon-agent \
-  --restart unless-stopped \
-  -v /var/run/docker.sock:/var/run/docker.sock:ro \
-  -e DOCKMON_URL=https://your-dockmon-server.com \
-  -e DOCKMON_TOKEN=your-registration-token \
-  ghcr.io/darthnorse/dockmon-agent:0.7.0
-```
-
-**Environment Variables:**
-- `DOCKMON_URL` - Your DockMon server URL (required)
-- `DOCKMON_TOKEN` - Registration token from Step 1 (required for first run)
-
-**Notes:**
-- The token is only needed for initial registration
-- After registration, the agent stores credentials locally
-- The agent will auto-reconnect if connection is lost
-
-#### Option B: Systemd Service (Bare Metal)
-
-For hosts without Docker or where you prefer a system service:
-
-```bash
-# Download binary (choose your architecture)
-# For amd64:
-curl -L https://github.com/darthnorse/dockmon/releases/download/agent-v0.7.0/dockmon-agent-linux-amd64 \
-  -o /usr/local/bin/dockmon-agent
-
-# For arm64:
-curl -L https://github.com/darthnorse/dockmon/releases/download/agent-v0.7.0/dockmon-agent-linux-arm64 \
-  -o /usr/local/bin/dockmon-agent
-
-# Make executable
-chmod +x /usr/local/bin/dockmon-agent
-
-# Create systemd service file
-cat > /etc/systemd/system/dockmon-agent.service << 'EOF'
-[Unit]
-Description=DockMon Agent
-After=network.target docker.service
-Wants=docker.service
-
-[Service]
-Type=simple
-Environment=DOCKMON_URL=https://your-dockmon-server.com
-Environment=DOCKMON_TOKEN=your-registration-token
-ExecStart=/usr/local/bin/dockmon-agent
-Restart=always
-RestartSec=10
-
-[Install]
-WantedBy=multi-user.target
-EOF
-
-# Enable and start
-systemctl daemon-reload
-systemctl enable --now dockmon-agent
-```
-
-**Check status:**
-```bash
-systemctl status dockmon-agent
-journalctl -u dockmon-agent -f
-```
-
-### Step 3: Verify Connection
-
-Once the agent connects successfully:
-
-1. The host automatically appears in DockMon's host list
-2. Status shows "Online" with an agent indicator
-3. All containers on that host are immediately visible
-4. You can perform all operations (start, stop, update, etc.)
+Once the agent connects, the host automatically appears in DockMon's host list with all containers visible.
 
 ### Agent Updates
 
-**Docker deployment:** Update the agent by pulling the new image:
-```bash
-docker pull ghcr.io/darthnorse/dockmon-agent:latest
-docker stop dockmon-agent && docker rm dockmon-agent
-# Re-run the docker run command (token not needed - credentials are persisted)
-```
+**Docker deployment:** Update the agent by pulling the new image and recreating the container.
 
 **Systemd deployment:** DockMon can trigger self-updates for systemd agents. Check the agent version in host details.
 
