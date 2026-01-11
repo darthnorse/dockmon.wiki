@@ -11,6 +11,9 @@ DockMon v2 supports the following notification channels:
 - **Telegram** - Telegram bot API
 - **Pushover** - Pushover push notifications
 - **Gotify** - Self-hosted notification server
+- **Microsoft Teams** - Teams incoming webhooks
+- **ntfy** - Simple HTTP-based pub-sub notifications (self-hosted or ntfy.sh)
+- **Webhook** - Custom HTTP endpoints for any service integration
 - **SMTP** - Email notifications via SMTP
 
 All channels support rich message formatting with container details, host information, alert context, and timestamps.
@@ -131,6 +134,80 @@ Slack incoming webhooks allow DockMon to post messages to Slack channels.
   "enabled": true
 }
 ```
+
+---
+
+## Microsoft Teams Setup
+
+Microsoft Teams supports incoming webhooks for receiving notifications from external services.
+
+> **Note:** Microsoft is deprecating Office 365 Connectors. While incoming webhooks still work, Microsoft recommends using **Workflows** (Power Automate) for new integrations. See [Microsoft's documentation](https://learn.microsoft.com/en-us/microsoftteams/platform/webhooks-and-connectors/how-to/add-incoming-webhook) for details.
+
+### Create Teams Webhook
+
+**Option A: Incoming Webhook (Classic)**
+
+1. **Open Microsoft Teams** and go to your team
+2. **Click the three dots (...)** next to the channel name
+3. Select **Connectors** (or **Manage channel** → **Connectors**)
+4. Find **Incoming Webhook** and click **Configure**
+5. **Enter a name:** `DockMon` (or your preference)
+6. Optionally upload a custom icon
+7. Click **Create**
+8. **Copy the webhook URL** (looks like `https://xxx.webhook.office.com/webhookb2/...`)
+9. Click **Done**
+
+**Option B: Power Automate Workflow (Recommended)**
+
+1. In Teams, click the three dots (...) next to the channel
+2. Select **Workflows**
+3. Choose **Post to a channel when a webhook request is received**
+4. Follow the setup wizard
+5. Copy the workflow webhook URL
+
+### Add to DockMon
+
+1. In DockMon, navigate to **Settings** → **Notification Channels**
+2. Click **"Add Channel"**
+3. Enter:
+   - **Name:** `Teams Alerts` (or your preference)
+   - **Type:** `Microsoft Teams`
+   - **Webhook URL:** Paste the URL you copied
+   - **Enabled:** Checked (default)
+4. Click **"Test"** - you should see a test message in Teams
+5. Click **"Save"**
+
+### Example Configuration
+
+```json
+{
+  "name": "Teams Alerts",
+  "type": "teams",
+  "config": {
+    "webhook_url": "https://xxx.webhook.office.com/webhookb2/yyy/IncomingWebhook/zzz"
+  },
+  "enabled": true
+}
+```
+
+### Message Format
+
+DockMon sends messages using Teams' simple text format with Markdown support:
+- **Bold text** renders correctly
+- Code blocks are preserved
+- Line breaks are maintained
+
+### Troubleshooting
+
+**400 Bad Request:**
+- Verify the webhook URL is correct and complete
+- Ensure the webhook hasn't been deleted in Teams
+- Check the connector is still enabled
+
+**No message appears:**
+- Verify the channel has the Incoming Webhook connector enabled
+- Check you're looking at the correct channel
+- For Workflows: verify the workflow is enabled
 
 ---
 
@@ -450,6 +527,269 @@ docker exec -it dockmon pip install aiosmtplib
 ```
 
 Or rebuild DockMon with the dependency included.
+
+---
+
+## ntfy Setup
+
+ntfy is a simple HTTP-based pub-sub notification service. You can use the free public server at [ntfy.sh](https://ntfy.sh) or self-host your own instance.
+
+### Option A: Using ntfy.sh (Free Public Server)
+
+1. **Choose a topic name** - This is your notification channel (e.g., `dockmon-alerts-abc123`)
+   - Use a unique, hard-to-guess name for privacy
+   - Anyone with the topic name can subscribe
+2. **Subscribe on your device:**
+   - **Web:** Go to `https://ntfy.sh/your-topic-name`
+   - **Android:** [Google Play](https://play.google.com/store/apps/details?id=io.heckel.ntfy) or [F-Droid](https://f-droid.org/packages/io.heckel.ntfy/)
+   - **iOS:** [App Store](https://apps.apple.com/app/ntfy/id1625396347)
+3. **No account required** - Just subscribe to your topic
+
+### Option B: Self-Hosted ntfy Server
+
+**Using Docker:**
+
+```bash
+docker run -d \
+  --name ntfy \
+  -p 8080:80 \
+  -v /path/to/ntfy/cache:/var/cache/ntfy \
+  -v /path/to/ntfy/etc:/etc/ntfy \
+  binwiederhier/ntfy serve
+```
+
+**Using Docker Compose:**
+
+```yaml
+version: "3"
+services:
+  ntfy:
+    image: binwiederhier/ntfy
+    command: serve
+    ports:
+      - "8080:80"
+    volumes:
+      - /path/to/ntfy/cache:/var/cache/ntfy
+      - /path/to/ntfy/etc:/etc/ntfy
+    restart: unless-stopped
+```
+
+Access your server at `http://your-server-ip:8080`
+
+### Add to DockMon
+
+1. In DockMon, navigate to **Settings** → **Notification Channels**
+2. Click **"Add Channel"**
+3. Enter:
+   - **Name:** `ntfy Alerts` (or your preference)
+   - **Type:** `ntfy`
+   - **Server URL:** `https://ntfy.sh` (or your self-hosted URL)
+   - **Topic:** Your topic name (e.g., `dockmon-alerts-abc123`)
+   - **Access Token:** (Optional) Bearer token for authenticated servers
+   - **Username/Password:** (Optional) For basic auth on private servers
+   - **Enabled:** Checked (default)
+4. Click **"Test"** - you should receive a notification
+5. Click **"Save"**
+
+### Example Configuration
+
+**Public ntfy.sh:**
+```json
+{
+  "name": "ntfy Alerts",
+  "type": "ntfy",
+  "config": {
+    "server_url": "https://ntfy.sh",
+    "topic": "dockmon-alerts-abc123"
+  },
+  "enabled": true
+}
+```
+
+**Self-hosted with authentication:**
+```json
+{
+  "name": "ntfy Self-Hosted",
+  "type": "ntfy",
+  "config": {
+    "server_url": "https://ntfy.example.com",
+    "topic": "dockmon",
+    "access_token": "tk_your_access_token_here"
+  },
+  "enabled": true
+}
+```
+
+**Self-hosted with basic auth:**
+```json
+{
+  "name": "ntfy Private",
+  "type": "ntfy",
+  "config": {
+    "server_url": "https://ntfy.example.com",
+    "topic": "dockmon",
+    "username": "admin",
+    "password": "your-password"
+  },
+  "enabled": true
+}
+```
+
+### Priority Levels
+
+ntfy notifications include automatic priority based on event severity:
+- **Priority 5 (Urgent):** Critical events - container crashes, OOM kills
+- **Priority 3 (Default):** Normal alerts - state changes, warnings
+
+### Mobile Apps
+
+- **Android:** [Google Play](https://play.google.com/store/apps/details?id=io.heckel.ntfy) / [F-Droid](https://f-droid.org/packages/io.heckel.ntfy/)
+- **iOS:** [App Store](https://apps.apple.com/app/ntfy/id1625396347)
+
+Configure the app to connect to your server URL (or use default ntfy.sh).
+
+---
+
+## Webhook Setup
+
+Webhooks allow DockMon to send alerts to any custom HTTP endpoint, enabling integration with virtually any service or automation platform.
+
+### Use Cases
+
+- **Custom dashboards** - Send alerts to your own monitoring system
+- **Automation platforms** - Trigger n8n, Make, Zapier, or similar workflows
+- **Internal APIs** - Connect to internal notification or ticketing systems
+- **Logging services** - Forward alerts to centralized logging
+- **Home automation** - Trigger Home Assistant, Node-RED, or other automations
+
+### Add to DockMon
+
+1. In DockMon, navigate to **Settings** → **Notification Channels**
+2. Click **"Add Channel"**
+3. Enter:
+   - **Name:** `Custom Webhook` (or your preference)
+   - **Type:** `Webhook`
+   - **URL:** Your webhook endpoint URL (must start with `http://` or `https://`)
+   - **Method:** `POST` (default) or `PUT`
+   - **Headers:** (Optional) Custom HTTP headers as JSON
+   - **Payload Format:** `json` (default) or `form`
+   - **Enabled:** Checked (default)
+4. Click **"Test"** - your endpoint should receive a test payload
+5. Click **"Save"**
+
+### Example Configurations
+
+**Basic JSON Webhook:**
+```json
+{
+  "name": "Custom Webhook",
+  "type": "webhook",
+  "config": {
+    "url": "https://my-service.com/alerts"
+  },
+  "enabled": true
+}
+```
+
+**With Authentication Header:**
+```json
+{
+  "name": "Authenticated Webhook",
+  "type": "webhook",
+  "config": {
+    "url": "https://api.example.com/dockmon-alerts",
+    "method": "POST",
+    "headers": {
+      "Authorization": "Bearer your-api-token",
+      "X-Source": "DockMon"
+    },
+    "payload_format": "json"
+  },
+  "enabled": true
+}
+```
+
+**Form-Encoded Payload:**
+```json
+{
+  "name": "Form Webhook",
+  "type": "webhook",
+  "config": {
+    "url": "https://legacy-system.example.com/webhook",
+    "method": "POST",
+    "payload_format": "form"
+  },
+  "enabled": true
+}
+```
+
+### Webhook Payload Format
+
+DockMon sends the following JSON payload to your webhook:
+
+```json
+{
+  "title": "DockMon Alert",
+  "message": "Container nginx stopped unexpectedly...",
+  "timestamp": "2025-01-08T14:23:45.000000Z",
+  "container": "nginx-proxy",
+  "host": "Production Server",
+  "action_url": "https://dockmon.example.com/quick-action?token=..."
+}
+```
+
+| Field | Description |
+|-------|-------------|
+| `title` | Alert title |
+| `message` | Full formatted alert message |
+| `timestamp` | ISO 8601 timestamp (UTC) |
+| `container` | Container name (if applicable) |
+| `host` | Host name (if applicable) |
+| `action_url` | One-click action URL (for update alerts) |
+
+### Integration Examples
+
+**n8n / Make / Zapier:**
+1. Create a webhook trigger in your automation platform
+2. Copy the webhook URL
+3. Add as a DockMon webhook channel
+4. Build your automation workflow based on the payload fields
+
+**Home Assistant:**
+```yaml
+# configuration.yaml
+automation:
+  - alias: "DockMon Container Alert"
+    trigger:
+      - platform: webhook
+        webhook_id: dockmon-alerts
+    action:
+      - service: notify.mobile_app
+        data:
+          message: "{{ trigger.json.message }}"
+          title: "{{ trigger.json.title }}"
+```
+
+**Node-RED:**
+1. Add an HTTP In node (POST method)
+2. Set the URL path (e.g., `/dockmon-webhook`)
+3. Connect to your notification or processing nodes
+4. Use the full Node-RED URL as your DockMon webhook
+
+### Troubleshooting Webhooks
+
+**No request received:**
+- Verify URL is accessible from DockMon container
+- Check firewall allows outbound connections
+- For local services, use container-accessible addresses (not `localhost`)
+
+**Authentication errors:**
+- Verify `Authorization` header format matches your service requirements
+- Check for typos in API tokens
+
+**Wrong payload format:**
+- Some services require `form` instead of `json` - try switching
+- Check if your endpoint expects specific Content-Type headers
 
 ---
 
