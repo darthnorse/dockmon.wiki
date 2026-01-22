@@ -54,17 +54,44 @@ DockMon v2.2.7+ uses a **stack-based deployment model**. All deployments are Doc
 
 ### Stack Storage
 
-Stacks are stored in `/app/data/stacks/{name}/`:
+Stacks are stored in persistent directories that support relative bind mounts.
+
+#### DockMon Server (Local/mTLS Hosts)
+
+Default: `/app/data/stacks/{name}/`
+
 ```
 /app/data/stacks/
 ├── nextcloud/
 │   ├── compose.yaml
-│   └── .env (optional)
+│   ├── .env (optional)
+│   └── data/        # Created by relative bind mount ./data
 ├── monitoring/
 │   ├── compose.yaml
 │   └── .env
 └── homelab/
     └── compose.yaml
+```
+
+Override with `STACKS_DIR` environment variable.
+
+#### Agent Hosts
+
+Default: `$DATA_PATH/stacks/` (e.g., `/data/stacks/` for Docker agents, `/var/lib/dockmon-agent/stacks/` for systemd agents)
+
+Override with `AGENT_STACKS_DIR` environment variable.
+
+#### Relative Bind Mounts
+
+Stacks support relative bind mounts like `./data:/app/data`. These resolve to the stack's directory, allowing data to persist across redeployments.
+
+```yaml
+services:
+  app:
+    image: myapp
+    volumes:
+      - ./data:/app/data    # Resolves to /app/data/stacks/mystack/data
+      - ./config:/config    # Resolves to /app/data/stacks/mystack/config
 ```
 
 ### Stack Naming
