@@ -27,8 +27,11 @@
 **Remote Monitoring**
 - [Remote Docker Setup](Remote-Docker-Setup)
 
-**Advanced**
+**Access Control**
+- [Multi-User & OIDC](Multi-User-and-OIDC)
 - [API Access](API-Access)
+
+**Advanced**
 - [Homepage Integration](Homepage-Integration)
 - [Reverse Proxy Deployment](Reverse-Proxy-Deployment)
 - [Security Guide](Security-Guide)

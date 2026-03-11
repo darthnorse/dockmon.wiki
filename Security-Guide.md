@@ -4,12 +4,15 @@ DockMon security architecture, best practices, and threat model.
 
 ## Security Overview
 
-DockMon v2 is designed as a **single-user system** with strong authentication and security features:
+DockMon v2 is designed with strong authentication and security features:
 
+- Multi-user support with group-based RBAC (v2.3.0+)
+- OIDC/SSO integration with external identity providers (v2.3.0+)
 - Session-based authentication with secure cookies
 - Bcrypt password hashing (12 rounds)
 - HTTPS-only access (self-signed cert included)
 - Rate limiting on all endpoints
+- Account lockout after failed login attempts
 - Security audit logging
 - Backend bound to localhost (127.0.0.1)
 
