@@ -119,7 +119,7 @@ Create a new application/client in your IdP with these settings:
 | **Application Type** | Web Application |
 | **Grant Type** | Authorization Code |
 | **Redirect URI** | `https://your-dockmon-url/api/v2/auth/oidc/callback` |
-| **Scopes** | `openid profile email groups` |
+| **Scopes** | `openid profile email` (add `groups` only if your provider requires it — see provider guides below) |
 
 Note the **Client ID** and **Client Secret** from your IdP.
 
@@ -129,15 +129,17 @@ Note the **Client ID** and **Client Secret** from your IdP.
 2. Toggle **Enable OIDC**
 3. Fill in:
    - **Provider URL**: Your IdP's base URL (must be HTTPS)
-     - Authentik: `https://authentik.example.com/application/o/dockmon/`
-     - Keycloak: `https://keycloak.example.com/realms/your-realm`
-     - Okta: `https://your-org.okta.com`
-     - Entra ID: `https://login.microsoftonline.com/your-tenant-id/v2.0`
    - **Client ID**: From your IdP
    - **Client Secret**: From your IdP
-   - **Scopes**: Usually `openid profile email groups` (adjust per provider)
-4. Click **Test Connection** to verify connectivity
+   - **Scopes**: See [Provider-Specific Setup](#provider-specific-setup) below
+   - **Groups Claim**: The token claim containing group/role info (default: `groups`)
+4. Click **Test Connection** to verify connectivity and credentials
 5. Click **Save Configuration**
+
+**Test Connection** validates both provider discovery and client credentials. Results:
+- **Green**: Discovery and credentials are valid
+- **Yellow**: Discovery succeeded but credentials couldn't be verified (common when the provider doesn't support the `client_credentials` grant — your credentials may still be correct for login)
+- **Red**: Discovery failed or credentials are invalid
 
 #### Step 3: Test Login
 
@@ -145,6 +147,112 @@ Note the **Client ID** and **Client Secret** from your IdP.
 2. On the login page, click **Sign in with SSO**
 3. You'll be redirected to your IdP to authenticate
 4. After successful authentication, you'll be redirected back to DockMon
+
+---
+
+## Provider-Specific Setup
+
+### Authentik
+
+**Provider URL:** `https://authentik.example.com/application/o/your-app-slug/`
+
+**Scopes:** `openid profile email groups`
+
+**Groups Claim:** `groups` (default)
+
+Authentik includes group membership automatically when the `groups` scope is requested. No additional mapper configuration needed.
+
+> **Note:** Some Authentik versions reject PKCE combined with a client secret. If you get errors during SSO callback, enable **Disable PKCE with Client Secret** in DockMon's OIDC settings.
+
+### Keycloak
+
+**Provider URL:** `https://keycloak.example.com/realms/your-realm`
+
+**Scopes:** `openid profile email` (do **not** add `groups` — Keycloak doesn't have a `groups` scope by default)
+
+**Groups Claim:** `groups`
+
+**Client ID:** The short name you gave the client (e.g., `dockmon`) — visible at the top of the client settings page. This is **not** a long random string like other providers.
+
+Keycloak requires a token mapper to include group/role information in the token. You have two options:
+
+#### Option A: Realm Roles (Recommended)
+
+This is the simplest approach. Keycloak realm roles appear in the token via a mapper.
+
+1. **Create realm roles** matching your DockMon group mappings:
+   - Go to **Realm roles** > **Create role**
+   - Create roles like `dockmon-admins`, `dockmon-operators`, etc.
+2. **Assign roles to users:**
+   - Go to **Users** > select user > **Role mapping** tab
+   - Assign the appropriate realm roles
+3. **Add a token mapper** to your client:
+   - Go to **Clients** > your client > **Client scopes** tab
+   - Click the dedicated scope (e.g., `dockmon-dedicated`)
+   - Click **Add mapper** > **By configuration** > **User Realm Role**
+   - **Name:** `groups`
+   - **Token Claim Name:** `groups`
+   - **Claim JSON Type:** String
+   - **Multivalued:** ON
+   - **Add to ID token:** ON
+   - **Add to userinfo:** ON
+   - Click **Save**
+
+#### Option B: Keycloak Groups
+
+If your Keycloak version supports the "Group Membership" mapper type:
+
+1. **Create groups** in Keycloak (sidebar > **Groups**)
+2. **Add users to groups** (Users > select user > **Groups** tab)
+3. **Add a Group Membership mapper** to your client:
+   - Go to **Clients** > your client > **Client scopes** tab
+   - Click the dedicated scope
+   - Click **Add mapper** > **By configuration** > **Group Membership**
+   - **Name:** `groups`
+   - **Token Claim Name:** `groups`
+   - **Full group path:** OFF (important — DockMon expects flat names, not `/path/to/group`)
+   - **Add to ID token:** ON
+   - **Add to userinfo:** ON
+   - Click **Save**
+
+### Okta
+
+**Provider URL:** `https://your-org.okta.com`
+
+**Scopes:** `openid profile email groups`
+
+**Groups Claim:** `groups`
+
+In Okta, add a "groups" claim to the ID token:
+1. Go to **Security** > **API** > **Authorization Servers**
+2. Select your authorization server > **Claims** tab
+3. Add a claim: Name `groups`, Include in `ID Token`, Value type `Groups`, Filter `Matches regex` `.*`
+
+### Microsoft Entra ID (Azure AD)
+
+**Provider URL:** `https://login.microsoftonline.com/your-tenant-id/v2.0`
+
+**Scopes:** `openid profile email`
+
+**Groups Claim:** `groups`
+
+Entra ID can include security group membership in tokens:
+1. In your app registration, go to **Token configuration**
+2. Click **Add groups claim**
+3. Select **Security groups**
+4. For ID token, choose **Group ID**
+
+Note: Entra ID sends group **Object IDs** (GUIDs), not names. Your DockMon group mappings must use these GUIDs as the OIDC value.
+
+### PocketID
+
+**Provider URL:** `https://pocketid.example.com`
+
+**Scopes:** `openid profile email groups`
+
+**Groups Claim:** `groups`
+
+PocketID includes groups automatically when the `groups` scope is requested. No additional configuration needed.
 
 ### OIDC Options
 
@@ -158,15 +266,16 @@ Some providers (e.g., certain Authentik versions) reject the combination of PKCE
 
 #### Groups Claim
 
-The JWT claim name that contains group membership information. Default is `groups`. Some providers use different claim names:
+The JWT claim name that contains group membership information. Default is `groups`. This must match the **Token Claim Name** configured in your provider's mapper.
 
-| Provider | Common Claim Name |
-|----------|------------------|
-| Authentik | `groups` |
-| Keycloak | `groups` or `resource_access` |
-| Okta | `groups` |
-| Entra ID | `groups` |
-| Auth0 | Custom (configure in Auth0) |
+| Provider | Common Claim Name | Notes |
+|----------|------------------|-------|
+| Authentik | `groups` | Automatic with `groups` scope |
+| Keycloak | `groups` | Requires a token mapper (see [Keycloak setup](#keycloak)) |
+| Okta | `groups` | Requires a groups claim in the authorization server |
+| Entra ID | `groups` | Sends group Object IDs, not names |
+| PocketID | `groups` | Automatic with `groups` scope |
+| Auth0 | Custom | Configure in Auth0 Actions/Rules |
 
 ---
 
@@ -276,6 +385,21 @@ For organizations that want to control which OIDC users can access DockMon, you 
 - Ensure the **Client ID** and **Client Secret** match your IdP configuration
 - Confirm the **Redirect URI** in your IdP matches exactly: `https://your-dockmon-url/api/v2/auth/oidc/callback`
 
+### "Invalid scopes" error
+
+Your provider doesn't support one of the requested scopes. Common cause: requesting `groups` as a scope when the provider doesn't have it (e.g., Keycloak).
+
+- Check the **Scopes** field in DockMon's OIDC settings
+- Use only scopes your provider supports — check the provider's discovery document (`/.well-known/openid-configuration` > `scopes_supported`)
+- For Keycloak, use `openid profile email` (the `groups` claim comes from a mapper, not a scope)
+
+### "Client not found" from provider
+
+The **Client ID** in DockMon doesn't match any client in your provider.
+
+- For Keycloak: The Client ID is the short name you gave the client (e.g., `dockmon`), **not** the client secret
+- For Authentik/PocketID: Both Client ID and Client Secret are long random strings — make sure they're not swapped
+
 ### "Your account is pending admin approval"
 
 - This is expected when **Require Approval** is enabled
@@ -283,10 +407,16 @@ For organizations that want to control which OIDC users can access DockMon, you 
 
 ### Users not getting expected permissions
 
-- Check that **group mappings** are configured correctly
-- Verify the **groups claim name** matches what your IdP sends (check IdP token preview)
-- Remember that groups are synced on **every login** - ask the user to log out and back in
+- Check that **group mappings** are configured correctly with the exact values your provider sends
+- Verify the **Groups Claim** field matches the **Token Claim Name** in your provider's mapper
+- Check DockMon logs for `OIDC groups detail` entries to see what values are actually being received
+- For Keycloak: make sure you have a token mapper configured (realm roles or group membership) — see [Keycloak setup](#keycloak)
+- Remember that groups are synced on **every login** — ask the user to log out and back in
 - If no mappings match, the user gets the **default group**
+
+### Test Connection shows yellow "unauthorized_client" warning
+
+This is normal. It means your provider doesn't support the `client_credentials` grant type for this client (e.g., Keycloak without "Service account roles" enabled). Your credentials are likely correct for the authorization code flow used during login. Try logging in via SSO to confirm.
 
 ### PKCE errors during callback
 
