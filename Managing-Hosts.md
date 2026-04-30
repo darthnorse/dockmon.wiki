@@ -334,12 +334,14 @@ At the top of the modal, four KPI cards show:
 
 **Right Column:**
 
-**Live Stats** - Real-time performance metrics with sparkline charts:
-- **CPU Usage**: Current CPU percentage with historical chart
-- **Memory Usage**: Current memory usage with historical chart
-- **Network Traffic**: Current network throughput (bytes/sec) with historical chart
+**Stats** - Performance metrics for the host:
+- **CPU Usage**: Current CPU percentage with chart
+- **Memory Usage**: Current memory usage with chart
+- **Network Traffic**: Current network throughput (bytes/sec) with chart
 
-All charts update in real-time via WebSocket connection.
+By default, charts show **live** data (real-time WebSocket stream, last few minutes only). When **historical stats persistence** is enabled (Settings → System), a time-range selector appears above the charts (5m / 1h / 24h / 7d / 30d / 60d / 90d) and the charts can render historical data at any of those depths. Older data is downsampled into cascade tiers, so even 90-day views render quickly.
+
+For agent-based hosts, historical charts require **agent v1.0.8 or newer**. Older agents continue to deliver live stats but won't contribute to history.
 
 #### Containers Tab
 

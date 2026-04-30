@@ -158,6 +158,12 @@ Displays comprehensive container information:
 - PID (process ID)
 - Restart count
 
+**Stats Charts**:
+- **CPU Usage**, **Memory Usage**, and **Network I/O** charts for this container
+- By default, charts show **live** data (real-time WebSocket stream, last few minutes only)
+- When **historical stats persistence** is enabled (Settings → System), a time-range selector appears above the charts (5m / 1h / 24h / 7d / 30d / 60d / 90d). The charts can then render historical data at any of those depths, with older data downsampled into cascade tiers
+- For containers on agent-based hosts, historical charts require **agent v1.0.8 or newer**. Older agents continue to deliver live stats but won't contribute to history
+
 #### Logs Tab
 Real-time container log viewer:
 

@@ -362,6 +362,25 @@ See [Auto-Restart](Auto-Restart.md) for detailed auto-restart documentation.
 - Development environments: 480-1440 minutes
 - Shared computers: 30-60 minutes
 
+### Historical Stats (Persistent Stats)
+
+Stores time-series CPU, memory, and network metrics so you can browse historical charts in the host and container modals via a time-range selector (5m / 1h / 24h / 7d / 30d / 60d / 90d).
+
+**Disabled by default** (privacy). When off, only live stats are shown in real-time charts; nothing is persisted to disk.
+
+**Settings**:
+- **Stats persistence enabled**: Toggle to enable/disable historical stats storage
+- **Retention**: Days of history to keep (default 30, max 90)
+- **Resolution / data points per view**: Controls how aggressively the cascade tiers downsample older data
+
+**Behavior**:
+- For local and mTLS hosts, the backend feeds stats directly into the stats-service for persistence
+- For agent-based hosts, the agent must be **v1.0.8 or newer** to dual-send stats to the stats-service. Older agents continue to deliver live stats but won't contribute to history
+- A retention sweep runs hourly (ring buffer) and daily (time-based) to enforce the configured retention window
+- Older data is automatically downsampled into RRD-style cascade tiers so on-disk size stays bounded
+
+**Disable to free disk**: setting the toggle off stops collection immediately and prevents new history from being written. Existing history is left in place until the next retention sweep or until the database is manually cleaned.
+
 ### Data Retention
 
 **Event log retention**:
@@ -416,7 +435,8 @@ See [Auto-Restart](Auto-Restart.md) for detailed auto-restart documentation.
 - Notification channel configs
 
 **Backup excludes**:
-- Real-time stats (CPU, memory - ephemeral)
+- Real-time stats (CPU, memory) — ephemeral when historical stats persistence is disabled (the default)
+- Historical stats (when persistence is enabled, this lives in the same `dockmon.db` and IS included in the database backup)
 - WebSocket connections
 - Active sessions
 

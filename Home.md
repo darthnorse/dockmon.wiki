@@ -16,6 +16,7 @@ DockMon is a comprehensive Docker container monitoring and management platform w
 
 - **Multi-Host Monitoring** - Monitor containers across unlimited Docker hosts (local and remote)
 - **Customizable Dashboard** - Drag-and-drop widgets, personalized layouts, and real-time WebSocket updates
+- **Historical Stats** - Optional time-series persistence of CPU, memory, and network metrics with retention up to 90 days. Browse historical charts via a time-range selector (5m / 1h / 24h / 7d / 30d / 60d / 90d). Disabled by default; opt in from Settings → System
 - **Container Tagging** - Organize and filter containers with custom tags
 - **Bulk Operations** - Perform actions on multiple containers simultaneously
 - **Intelligent Auto-Restart** - Per-container auto-restart with configurable retry logic and backoff

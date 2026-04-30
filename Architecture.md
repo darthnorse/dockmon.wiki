@@ -173,8 +173,9 @@ DockMon Container                    Remote Host
 
 | Service | Purpose |
 |---------|---------|
-| Stats Service | Real-time metrics collection and WebSocket broadcasting |
-| Agent | Remote host monitoring with Docker access |
+| Stats Service | Real-time metrics collection, WebSocket broadcasting, and (optional) historical stats persistence with cascade-tier downsampling |
+| Compose Service | Docker Compose deployment, image pull progress, port-conflict validation |
+| Agent | Remote host monitoring with Docker access; dual-sends stats to backend (live) and stats-service (historical) |
 
 ### Infrastructure
 
@@ -203,6 +204,7 @@ DockMon uses SQLite for all persistent data storage. The database is stored at `
 | Settings | Global and per-container settings |
 | Deployments | Deployment history and templates |
 | Users | User accounts and sessions |
+| Stats History | Time-series CPU/memory/network metrics (host and container), in cascade tiers — only populated when historical stats persistence is enabled in Settings |
 
 ### Data Persistence
 
@@ -228,6 +230,8 @@ Provides live container metrics:
 - Block I/O (read/write)
 
 Updates are pushed every few seconds for active containers.
+
+When **historical stats persistence** is enabled in Settings, the same stats are also written to the stats-service's persistence layer in the background, in cascade tiers (most recent at full resolution, older data progressively downsampled). The host and container modals query this history via a separate HTTP endpoint to render charts at user-selected time ranges (5m to 90d).
 
 ### Client WebSocket (`/ws/client`)
 
