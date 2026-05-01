@@ -49,6 +49,52 @@ The token expires in **15 minutes**. For multi-use tokens, all agents must regis
 
 Once the agent connects, the host automatically appears in DockMon's host list with all containers visible.
 
+### Optional Environment Variables
+
+The following env vars can be set when starting the agent (Docker `-e VAR=value` or extra `Environment=` entries on the systemd unit). The systemd installer also accepts them inline on the curl invocation, e.g.:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/darthnorse/dockmon/main/scripts/install-agent.sh | \
+  DOCKMON_URL=https://your-server \
+  REGISTRATION_TOKEN=your-token \
+  AGENT_NAME=prod-web-01 \
+  bash
+```
+
+#### `AGENT_NAME`
+
+Custom display name shown in the DockMon UI. Overrides the auto-detected hostname during registration and on every reconnect.
+
+**When to use it:** when multiple hosts share an OS hostname (e.g., cloned VMs, LXC templates, or appliances) and you don't want to rename the underlying server. Without `AGENT_NAME`, the agent falls back to:
+
+1. Docker daemon's reported hostname →
+2. OS hostname (`os.Hostname()`) →
+3. Truncated engine ID (last resort)
+
+#### `FORCE_UNIQUE_REGISTRATION`
+
+Set to `true` (or any of `1`, `t`, `T`, `TRUE`, `True` — anything Go's `strconv.ParseBool` accepts) to register this agent as a distinct host **even if its Docker `engine_id` matches an already-registered host**.
+
+**When to use it:** for cloned VMs / LXC templates that share `/var/lib/docker/engine-id`. Cloning a VM with Docker pre-installed produces a duplicate `engine_id`, which DockMon normally rejects to prevent identity confusion. This flag opts the agent out of that check.
+
+**Required companion:** `AGENT_NAME` **must** also be set (enforced at three layers: agent startup, the systemd installer, and the DockMon backend at registration). It becomes the unique distinguisher between cloned hosts.
+
+**What it skips:**
+- The engine_id-already-registered rejection.
+- DockMon's auto-migration from existing remote-mTLS hosts that share the engine_id (cloned hosts are not the same physical host as the original mTLS-monitored one).
+
+**What it does NOT skip:** the rule that an agent's engine_id can't collide with a `local`-connection-type host. Agents are still only for remote hosts.
+
+If you'd rather not use the flag, the alternative is to regenerate the engine_id on the cloned VM before installing the agent:
+
+```bash
+sudo systemctl stop docker
+sudo rm -f /var/lib/docker/engine-id /etc/docker/key.json
+sudo systemctl start docker
+```
+
+(`/etc/docker/key.json` is the older path used by Docker before 24.x.)
+
 ### Agent Updates
 
 **Docker deployment:** Update the agent by pulling the new image and recreating the container.
