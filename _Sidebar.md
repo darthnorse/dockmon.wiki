@@ -29,6 +29,7 @@
 
 **Access Control**
 - [Multi-User & OIDC](Multi-User-and-OIDC)
+- [Host Visibility](Host-Visibility)
 - [API Access](API-Access)
 
 **Advanced**

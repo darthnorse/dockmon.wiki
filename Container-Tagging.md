@@ -15,6 +15,8 @@ Container tagging helps you organize, categorize, and quickly filter large numbe
 - **Bulk tag operations** - Add/remove tags from multiple containers at once
 - **Persistent storage** - Tags are preserved across container restarts
 
+Container tags organize and filter; they do not control who can see a container. Access is restricted per **host** with host tags — see [Host Visibility](Host-Visibility).
+
 ---
 
 ## Automatic Tag Derivation

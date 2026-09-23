@@ -12,6 +12,7 @@ DockMon v2 supports the following notification channels:
 - **Pushover** - Pushover push notifications
 - **Gotify** - Self-hosted notification server
 - **Microsoft Teams** - Teams incoming webhooks
+- **Google Chat** - Google Chat space incoming webhooks
 - **ntfy** - Simple HTTP-based pub-sub notifications (self-hosted or ntfy.sh)
 - **Webhook** - Custom HTTP endpoints for any service integration
 - **SMTP** - Email notifications via SMTP
@@ -208,6 +209,72 @@ DockMon sends messages using Teams' simple text format with Markdown support:
 - Verify the channel has the Incoming Webhook connector enabled
 - Check you're looking at the correct channel
 - For Workflows: verify the workflow is enabled
+
+---
+
+## Google Chat Setup
+
+Google Chat supports incoming webhooks that post messages into a **space**. DockMon ships a dedicated Google Chat channel because the generic [Webhook](#webhook-setup) channel does not work with Google Chat — Google Chat rejects any payload that does not contain `text`, `cards`, or `cardsV2` with a `400 Bad Request`.
+
+> **Note:** Incoming webhooks are a **Google Workspace** feature. They are not available on personal/free Gmail accounts, and webhooks can only be added to spaces (not direct messages).
+
+### Create Google Chat Webhook
+
+1. **Open Google Chat** (mail.google.com/chat or the Chat app)
+2. Open an existing **space** or create a new one (webhooks are not available in direct messages)
+3. Click the **space name** at the top, then select **Apps & integrations**
+4. Click **Manage webhooks** (or **Add webhooks** if none exist yet)
+5. **Enter a name:** `DockMon` (or your preference), and optionally an avatar URL
+6. Click **Save**
+7. **Copy the webhook URL** (looks like `https://chat.googleapis.com/v1/spaces/AAAA.../messages?key=...&token=...`)
+
+### Add to DockMon
+
+1. In DockMon, navigate to **Settings** → **Notification Channels**
+2. Click **"Add Channel"**
+3. Enter:
+   - **Name:** `Google Chat Alerts` (or your preference)
+   - **Type:** `Google Chat`
+   - **Webhook URL:** Paste the full URL you copied (must start with `https://chat.googleapis.com/` and include the `key` and `token` query parameters)
+   - **Enabled:** Checked (default)
+4. Click **"Test"** - you should see a test message in the Google Chat space
+5. Click **"Save"**
+
+### Example Configuration
+
+```json
+{
+  "name": "Google Chat Alerts",
+  "type": "google_chat",
+  "config": {
+    "webhook_url": "https://chat.googleapis.com/v1/spaces/AAAAAAAAAAA/messages?key=xxx&token=yyy"
+  },
+  "enabled": true
+}
+```
+
+### Message Format
+
+DockMon sends messages using Google Chat's `text` field with Markdown support:
+- **Bold text** renders correctly (Google Chat uses single-asterisk `*bold*`; DockMon converts the template `**bold**` automatically)
+- `Code` and line breaks are preserved
+- Action links (e.g. "Update Now") are sent using Google Chat's `<url|text>` link syntax
+
+### Troubleshooting
+
+**400 Bad Request:**
+- Verify the webhook URL is complete, including the `key` and `token` query parameters
+- Make sure you are using the **Google Chat** channel type, not the generic Webhook channel (Google Chat requires a `text`/`cards`/`cardsV2` payload)
+
+**"URL must start with https://chat.googleapis.com/":**
+- You pasted a non-Google-Chat URL. Copy the URL from the space's **Apps & integrations → Webhooks** dialog
+
+**No message appears:**
+- Confirm the webhook still exists in the space (**Apps & integrations → Manage webhooks**)
+- Check you are looking at the correct space
+
+**Can't find the Webhooks option:**
+- Incoming webhooks require a **Google Workspace** account; they are not available for personal Gmail accounts
 
 ---
 

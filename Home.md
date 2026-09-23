@@ -24,6 +24,7 @@ DockMon is a comprehensive Docker container monitoring and management platform w
 - **Health Checks** - HTTP/HTTPS endpoint monitoring with customizable intervals
 - **Enhanced Alerting** - Metric-based and event-based alerts via Discord, Slack, Telegram, Pushover
 - **Event Logging** - Comprehensive audit trail of all container and system events
+- **Multi-User with Host Visibility** - Groups with fine-grained capabilities, OIDC/SSO, and tag-based scoping so each team or tenant sees only its own hosts
 - **Secure** - Session-based authentication, rate limiting, mTLS for remote hosts
 - **Mobile-Friendly** - Responsive design that works on all devices
 
@@ -52,6 +53,8 @@ Configure DockMon for your needs:
 - [Notifications](Notifications) - Configure Discord, Slack, Telegram, Pushover
 - [Blackout Windows](Blackout-Windows) - Schedule quiet hours
 - [Settings](Settings) - Global settings and preferences
+- [Multi-User & OIDC](Multi-User-and-OIDC) - Users, groups, capabilities, SSO
+- [Host Visibility](Host-Visibility) - Restrict which hosts a group can see
 
 ### Advanced Topics
 - [Remote Docker Setup](Remote-Docker-Setup) - Monitor remote Docker hosts

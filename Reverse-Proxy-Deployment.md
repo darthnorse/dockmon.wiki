@@ -510,6 +510,44 @@ reverse_proxy https://dockmon:443 {
 proxy_ssl_verify off;
 ```
 
+### OIDC Callback URL Is Missing the Port
+
+**Symptom:** DockMon is served on a non-standard port (e.g. `https://dockmon.example.com:8314`)
+and SSO fails at the provider with a redirect URI mismatch. The Settings page shows an amber
+warning that the callback URL differs from your browser's URL.
+
+**Cause:** Most nginx examples use `proxy_set_header Host $host;`, which drops the port. DockMon
+then cannot tell which port the browser used.
+
+**Solutions** (any one is enough):
+
+1. Forward the port in the `Host` header:
+   ```nginx
+   proxy_set_header Host $host:$server_port;
+   ```
+2. Forward it separately:
+   ```nginx
+   proxy_set_header X-Forwarded-Port $server_port;
+   ```
+3. Declare the public origin including the port — DockMon takes the port from here when the
+   hostname matches:
+   ```yaml
+   environment:
+     - DOCKMON_CORS_ORIGINS=https://dockmon.example.com:8314
+   ```
+4. Set **Settings → Users & Access → OIDC → Callback URL override** to the exact URL registered
+   with your provider (the full callback URL, ending in `/api/v2/auth/oidc/callback`). This wins
+   over detection, for proxies that forward nothing usable.
+
+The Callback URL shown in OIDC settings is always the value DockMon will actually send, so use it
+to confirm the fix.
+
+> **Multi-domain note:** when `DOCKMON_CORS_ORIGINS` is set, an `X-Forwarded-Host` naming a
+> hostname it does not list is ignored (the declared origin is used instead), so that a
+> client-supplied header cannot decide which host ends up in an OIDC redirect URI. List **every**
+> hostname DockMon is reachable under. With `DOCKMON_CORS_ORIGINS` unset, the header is trusted as
+> before.
+
 ### BASE_PATH Issues
 
 **Symptom:** Subpath deployment shows 404 errors or broken assets.

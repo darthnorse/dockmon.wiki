@@ -175,46 +175,9 @@ Configure channels for alert delivery.
 
 ### Supported Channels
 
-DockMon supports six notification channels:
-- **Telegram** - Instant messaging bot
-- **Discord** - Webhook integration
-- **Slack** - Webhook integration
-- **Pushover** - Mobile push notifications
-- **Gotify** - Self-hosted push notifications
-- **SMTP/Email** - Standard email delivery
+DockMon delivers alerts through a range of notification channels — chat services, mobile push, email, and custom webhooks.
 
-See [Notifications documentation](https://github.com/darthnorse/dockmon/wiki/Notifications) for setup guides.
-
-### Channel Configuration
-
-Each channel requires specific credentials:
-
-**Telegram**:
-- Bot token (from @BotFather)
-- Chat ID (from @userinfobot)
-
-**Discord**:
-- Webhook URL (from Server Settings → Integrations)
-
-**Slack**:
-- Webhook URL (from Slack App configuration)
-
-**Pushover**:
-- App token
-- User key
-
-**Gotify**:
-- Server URL
-- App token
-
-**SMTP/Email**:
-- SMTP server address
-- Port (25, 465, 587)
-- Username
-- Password
-- From address
-- To address(es)
-- TLS/SSL settings
+To keep this information in one place, the complete list of supported channels and their setup guides (including the specific credentials each one requires) is maintained on the [Notifications](Notifications) page.
 
 ### Testing Channels
 

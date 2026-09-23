@@ -326,6 +326,7 @@ At the top of the modal, four KPI cards show:
 - View all tags assigned to this host
 - Click "+ Edit" to add/remove tags
 - Tags help organize hosts and can be used for filtering and alert targeting
+- Host tags also control which groups can see the host — see [Host Visibility](Host-Visibility)
 
 **Recent Events**
 - Last 3 events for this host

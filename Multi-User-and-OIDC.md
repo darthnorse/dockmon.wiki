@@ -79,14 +79,23 @@ Capabilities control access to specific features:
 | **Registry** | `registry.view`, `registry.manage` | Private registry credentials |
 | **Settings** | `settings.manage` | System settings |
 | **Users** | `users.manage` | User management |
-| **Groups** | `groups.manage` | Group management |
+| **Groups** | `groups.manage` | Group management, including host visibility scopes |
+| **Tags** | `tags.view`, `tags.manage` | View and edit host and container tags (`tags.manage` can change which hosts a scoped group sees — see below) |
 | **OIDC** | `oidc.manage` | OIDC/SSO configuration |
+| **Audit** | `audit.view` | View the audit log |
+| **API Keys** | `apikeys.manage_other` | Manage other users' API keys |
+
+### Host Visibility
+
+A group can be **scoped to host tags** so its members see only the hosts carrying one of those tags — their containers, events, alerts, stacks and everything else on those hosts. Edit the group and use the **Host visibility** field. An empty field means unrestricted, which is how all groups start.
+
+Two rules to keep in mind: a user's visible hosts are the **union** across all their groups, and any unrestricted group makes the user unrestricted. Full details, examples and troubleshooting: [Host Visibility](Host-Visibility).
 
 ---
 
 ## API Keys
 
-API keys provide programmatic access to DockMon. Each key inherits permissions from a single group.
+API keys provide programmatic access to DockMon. Each key inherits permissions from a single group, including that group's host visibility scope.
 
 See [API Access](API-Access) for full documentation on creating and using API keys.
 
@@ -264,6 +273,12 @@ When enabled, the login page shows the SSO button prominently with local login a
 
 Some providers (e.g., certain Authentik versions) reject the combination of PKCE and a client secret. Enable this option if you get errors during the SSO callback.
 
+#### Callback URL Override
+
+Leave empty to derive the callback URL from the incoming request. Set it when a reverse proxy does not forward the public host, scheme, or port — for example when DockMon is served on a non-standard port and the detected URL is missing it. The value is sent to the provider verbatim, so it must match the redirect URI registered there exactly.
+
+It must be the **full callback URL**, not just the origin — it has to end with `/api/v2/auth/oidc/callback` (a base path in front of that is fine). A bare origin would send the provider's response to a page that never completes the login. Credentials in the URL (`https://user@host/...`) are rejected.
+
 #### Groups Claim
 
 The JWT claim name that contains group membership information. Default is `groups`. This must match the **Token Claim Name** configured in your provider's mapper.
@@ -345,6 +360,78 @@ For organizations that want to control which OIDC users can access DockMon, you 
 
 ---
 
+## SSO-Only Mode (Disable Local Login)
+
+Once SSO is working, you can enforce it as the **only** way to sign in by disabling local username/password login. When local login is disabled:
+
+- The login page no longer shows the password form — only the **Sign in with SSO** button.
+- Password logins are **rejected by the server**, not just hidden in the UI. A direct API login attempt returns a generic `401`, so it can't be bypassed by skipping the frontend.
+- **API keys are unaffected** — they use a separate endpoint, so automation and integrations keep working.
+- **Existing local sessions are not terminated.** Anyone already signed in with a password stays logged in until their session expires or the container restarts.
+
+> **SSO-Only vs. SSO Default:** these are different. [**SSO Default**](#sso-default) is cosmetic — it makes the SSO button prominent while *keeping* local login available. **SSO-Only mode** (this section) actually *disables* local login.
+
+### Controlling It from the UI
+
+Go to **Settings > OIDC** — the **SSO-only sign-in** panel has a toggle, **"Disable local (username/password) login."**
+
+- **Turning it on** prompts for confirmation (it reminds you existing sessions stay active and API keys are unaffected), then enforces SSO-only immediately.
+- **Turning it off** re-enables password login immediately.
+
+For safety, the UI **refuses to enable SSO-only** (you'll see an error) unless both are true:
+
+- OIDC is enabled and configured (provider URL + client ID), **and**
+- at least one **approved OIDC user has an admin capability** (`users.manage`, `groups.manage`, `oidc.manage`, or `settings.manage`).
+
+This guard prevents you from locking yourself out. There is no "force" option in the UI — if you genuinely need to bypass the guard, use the CLI's `--force` (below).
+
+> **Don't disable OIDC while SSO-only is on.** DockMon also blocks the reverse footgun: while local login is disabled, the OIDC settings page won't let you turn OIDC off or clear its provider URL / client ID (that would leave no way in). Re-enable local login first.
+
+#### When the toggle is read-only
+
+If you've set the `DOCKMON_FORCE_LOCAL_LOGIN` environment variable, local login is forced on regardless of this setting, so the toggle is disabled and shows an amber notice. Remove that env var (and restart) to control the setting from the UI again.
+
+### CLI Control + Break-Glass
+
+The same setting is available from the Docker host — handy for automation and as the break-glass path if SSO breaks and you can't reach the UI. `dockmon` is the default container name; change it if yours differs.
+
+```bash
+docker exec dockmon python backend/manage_auth.py status
+docker exec dockmon python backend/manage_auth.py disable-local-login
+docker exec dockmon python backend/manage_auth.py enable-local-login
+```
+
+`status` example output:
+
+```
+Local login: ENABLED
+  DB flag (oidc_config.local_login_disabled): False
+  DOCKMON_FORCE_LOCAL_LOGIN override active:  False
+  OIDC usable as a login path:                True
+  Approved OIDC admin present:                True
+```
+
+`disable-local-login` enforces the same guard as the UI; add `--force` to bypass it (a warning prints if that would leave you without a usable SSO admin).
+
+### Break-Glass Recovery
+
+If SSO breaks while local login is disabled and you can't sign in, restore password login from the host with **either**:
+
+1. **The CLI:**
+   ```bash
+   docker exec dockmon python backend/manage_auth.py enable-local-login
+   ```
+2. **The environment override** — add this to your `docker-compose.yml` and restart:
+   ```yaml
+   environment:
+     - DOCKMON_FORCE_LOCAL_LOGIN=true
+   ```
+   While this variable is set, local login is forced **on** regardless of the stored setting. It's meant as an emergency override: once you've recovered, remove it (and run `enable-local-login` if you want the change to stick) so the stored setting takes effect again.
+
+> The effective state is **disabled only when** the stored flag is set **and** `DOCKMON_FORCE_LOCAL_LOGIN` is *not* set. The `status` command shows both inputs so you can see exactly why local login is on or off.
+
+---
+
 ## Security Considerations
 
 ### OIDC Security
@@ -383,7 +470,19 @@ For organizations that want to control which OIDC users can access DockMon, you 
 - Check DockMon logs for the specific error
 - Verify the **Provider URL** is correct and accessible from the DockMon server
 - Ensure the **Client ID** and **Client Secret** match your IdP configuration
-- Confirm the **Redirect URI** in your IdP matches exactly: `https://your-dockmon-url/api/v2/auth/oidc/callback`
+- Confirm the **Redirect URI** in your IdP matches exactly the **Callback URL** shown in DockMon's
+  OIDC settings — that field is the value DockMon actually sends
+
+### Redirect URI mismatch behind a reverse proxy
+
+If the OIDC settings page warns that the Callback URL differs from your browser's URL, the proxy is
+not forwarding the public origin — most often the port, because `proxy_set_header Host $host;`
+drops it.
+
+Fix it at the proxy (`Host $host:$server_port` or `X-Forwarded-Port $server_port`), declare the
+origin in `DOCKMON_CORS_ORIGINS` including the port, or set the **Callback URL override** field to
+the exact URL registered with your provider. See
+[Reverse Proxy Deployment](Reverse-Proxy-Deployment) for details.
 
 ### "Invalid scopes" error
 

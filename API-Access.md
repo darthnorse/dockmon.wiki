@@ -76,6 +76,8 @@ Choose the appropriate permission level for your use case:
 - Automation? → **Read & Write**
 - Full access needed? → **Full Admin**
 
+An API key belongs to exactly one group. If that group has a [host visibility](Host-Visibility) scope, the key sees only those hosts — requests for any other host return `404`, and lists are filtered the same way as for a user in that group.
+
 ---
 
 ## Using Your API Key
